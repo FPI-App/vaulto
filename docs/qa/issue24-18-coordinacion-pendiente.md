@@ -2,7 +2,7 @@
 
 Fecha de redacción: 2026-10-31. Preparado por DEV (Claude, rama `feature/dev-features`) solo con inspección local y lecturas de GitHub (`gh issue view`, `gh pr list/checks`). No se contactó a nadie, no se publicó nada, no se tocó el backend remoto ni código de producción. Convención: **Confirmado** (hay archivo o consulta que lo respalda), **Supuesto**, **Desconocido**, **Propuesto**.
 
-> **Aviso de discrepancia.** El encargo dice que no hubo despliegue remoto. Los archivos versionados indican lo contrario: `docs/VALIDACION-PRIORIDADES-2026-10-29.md` (sección «Despliegue y suites completas») y `docs/validaciones/2026-10-29/despliegue-remoto.json` registran que el SQL con SHA-256 `8aa2f82a…115a` (0006–0016) se aplicó en el proyecto `pqxvttkyevbkfdhmcmxu` con código 0, con autorización explícita del usuario para ese comando y destino. Los criterios del cuerpo del Issue #24 en GitHub siguen sin marcar y su texto dice «no hay evidencia de despliegue remoto de 0012». DEV no pudo verificar quién ejecutó ese despliegue ni la autorización original; hay que confirmarlo antes de dar por válida cualquiera de las dos versiones. Este informe **no** autoriza ni propone un nuevo despliegue.
+> **Aviso de discrepancia.** El encargo dice que no hubo despliegue remoto. Los archivos versionados indican lo contrario: `docs/VALIDACION-PRIORIDADES-2026-10-29.md` (sección «Despliegue y suites completas») y `docs/validaciones/2026-10-29/despliegue-remoto.json` registran que el SQL con SHA-256 `8aa2f82a…115a` (0006–0016) se aplicó en el proyecto `pqxvttkyevbkfdhmcmxu`. El JSON crudo confirma `executed: true`, `exitCode: 0` y `checkedAt: 2026-10-29T23:04:56Z`; la autorización explícita del usuario consta solo como **afirmación del informe de validación versionado** (`VALIDACION-PRIORIDADES-2026-10-29.md`), no como algo que DEV haya verificado. Los criterios del cuerpo del Issue #24 en GitHub siguen sin marcar y su texto dice «no hay evidencia de despliegue remoto de 0012». DEV no pudo verificar quién ejecutó ese despliegue ni la autorización original; hay que confirmarlo antes de dar por válida cualquiera de las dos versiones. Este informe **no** autoriza ni propone un nuevo despliegue.
 
 ## 1. Issue #24 — Revisar y desplegar el protocolo de sincronización atómica v1
 
@@ -15,7 +15,7 @@ Fecha de redacción: 2026-10-31. Preparado por DEV (Claude, rama `feature/dev-fe
 | 3 | Inspección de solo lectura del destino remoto | **Confirmado.** Migraciones 0001–0016, RPC `aplicar_lote_sync` y `cancelar_lote_abono` ejecutables por `authenticated` y no por `anon`, 8 tablas con guard, 0 tablas de dominio sin RLS, 0 concesiones físicas de borrado, esquema `private` no expuesto (HTTP 406 / `PGRST106`), configuración de PowerSync Cloud igual a `powersync/sync-config.yaml` (SHA-256 `4bd50a03…f8b4` en ambos lados), sin errores de replicación y con 8 tablas `public` replicadas. | `docs/validaciones/2026-10-29/despliegue-remoto.json`, `postgrest-private.json`; en el worktree `ORQUESTADOR-Codex-Main` (no está en esta rama): `docs/validaciones/2026-10-30/issue24-backend-readonly-1793421007115.json`, `issue24-private-exposure.json`, `issue24-powersync-config.json`, `issue24-powersync-status.json`. |
 | 4 | Preparar y autorizar el despliegue coordinado de backend y clientes | **Preparado; autorización de clientes pendiente.** El SQL y el procedimiento existen (`docs/DESPLIEGUE-PRIORIDADES-MVP1.md`, `docs/validaciones/2026-10-29/despliegue-manifiesto.json`). **Desconocido:** qué clientes (APK, development builds, usuarios con builds anteriores a 0012) siguen en circulación. | Falta la decisión explícita de corte de clientes antiguos y de la distribución del build compatible. Requiere autorización del usuario y coordinación externa. |
 | 5 | Verificar RPC por PostgREST, RLS, replicación PowerSync e idempotencia | **Mayormente confirmado, con huecos.** Ver 1.4. | Huecos: el SDK nativo no se ejercitó en la prueba de pérdida de respuesta HTTP; la publicación `powersync` sigue en `FOR ALL TABLES`. |
-| 6 | Concurrencia 60+60 y 40+60 sobre principal 100, sin duplicados al reintentar | **Confirmado en dos niveles, falta coordinación con otro revisor.** Ver 1.3. | `docs/validaciones/2026-10-29/carreras-sql-qa.json` y `e2e-android-autenticado.json`. |
+| 6 | Concurrencia 60+60 y 40+60 sobre principal 100, sin duplicados al reintentar | **60+60 aparece demostrado en dos niveles (carrera SQL y dos emuladores); 40+60 solo en la carrera SQL.** Si estos artefactos satisfacen el criterio tal como lo lee el Issue es **Desconocido**. Ver 1.3 y 1.6. | `carreras-sql-qa.json` (2026-10-29) y `e2e-android-autenticado.json` (2026-10-30). |
 
 ### 1.2 Riesgo de compatibilidad cliente/servidor de 0012
 
@@ -25,15 +25,15 @@ Fecha de redacción: 2026-10-31. Preparado por DEV (Claude, rama `feature/dev-fe
 - **Desconocido:** cuántos dispositivos con build antiguo hay y si las colas pendientes de ellos se pueden reenviar con un build nuevo (la identidad `clientId:primer:último` y la migración de #21 deben conservarse). No hay evidencia de esa verificación para un cliente real antiguo.
 - **Propuesto (no ejecutado):** no revertir 0012; distribuir un build compatible y comunicar el corte. Cualquier corrección va como migración nueva revisada (`docs/DESPLIEGUE-PRIORIDADES-MVP1.md`, «Recuperación ante fallos»).
 
-### 1.3 Validación coordinada requerida: 60+60, 40+60 e idempotencia
+### 1.3 Validación 60+60, 40+60 e idempotencia: qué existe y qué falta
 
-- **Ya existe (SQL local, dos conexiones):** `docs/validaciones/2026-10-29/carreras-sql-qa.json` — 60+60 sobre deuda 100 aplica un lote y rechaza el otro sin residuos; 40+60 deja saldo correcto; reintentos idempotentes. No valida PowerSync ni dispositivos.
-- **Ya existe (dos dispositivos Android, backend remoto):** `docs/validaciones/2026-10-29/e2e-android-autenticado.json` — 60+60 offline: uno aplica y el otro recibe `23514`; se anula desde «Revisar abono pendiente»; una operación posterior sincroniza; 40+60 deja la deuda saldada; el reinicio sin conexión conserva la cola; los conteos del servidor no muestran duplicados. Desconocido registrado allí: el reintento no ocurrió tras reconectar hasta reiniciar la app.
-- **Ya existe (pérdida de respuesta HTTP, API pública sintética):** `issue24-25-http-response-loss.json` y `issue24-response-loss-ledger.json` (worktree del orquestador) — la aplicación y la cancelación confirmadas en el servidor devuelven `already_applied` y `cancelled` al reintentar, con un solo recibo por lote. `nativeSdkExercised: false`.
-- **Falta coordinar:**
-  1. Repetir 60+60 y 40+60 con datos sintéticos nuevos sobre principal 100 en el build vigente, con la misma matriz y conteos sin duplicados, ejecutada por un revisor distinto de quien implementó (QA/lmilo). No se repitió en esta sesión.
-  2. Idempotencia con el SDK nativo (pérdida de respuesta real en el conector), actualmente no ejercida. Depende de que el APK arranque; ver `docs/qa/continuacion-25-24-21-18.md` (timeout/ANR de arranque, causa no probada).
-  3. Segundo dispositivo físico: no hay uno confirmado (solo `emulator-5554`).
+- **Carrera SQL local** — `docs/validaciones/2026-10-29/carreras-sql-qa.json` (`checkedAt` 2026-10-29T23:04:56Z; comando `node scripts/test-sync-concurrency.mjs`; destino `vaulto-qa-pg-20261028/vaulto_qa_race_1793314974542`). Casos `60+60 sobre deuda 100` («un lote aplicado, sobrepago rechazado sin residuos; reintento idempotente») y `40+60 sobre deuda 100` («saldo final correcto; reintento idempotente»), ambos `passed: true`. El propio archivo aclara: dos conexiones PostgreSQL simultáneas, **no valida PowerSync ni dispositivos**.
+- **E2E en dos emuladores contra el backend remoto** — `docs/validaciones/2026-10-29/e2e-android-autenticado.json` (`checkedAt` 2026-10-30T00:30:00Z). Detalle caso por caso y límites en 1.6.
+- **Pérdida de respuesta HTTP, API pública sintética** — `issue24-25-http-response-loss.json` y `issue24-response-loss-ledger.json` (2026-10-31, worktree del orquestador): la aplicación y la cancelación ya confirmadas devuelven `already_applied` y `cancelled` al reintentar, con un recibo por lote. `nativeSdkExercised: false`.
+- **Falta (sujeto a lo que decidan el usuario y QA):**
+  1. Si una repetición independiente de 60+60 y 40+60 sigue siendo necesaria, y quién la ejecuta; no hay una repetición posterior a 2026-10-30.
+  2. Idempotencia por pérdida de respuesta con el SDK nativo en el conector real. Depende de que el APK arranque; ver `docs/qa/continuacion-25-24-21-18.md` (timeout/ANR, causa no probada).
+  3. 40+60 **concurrente entre dos dispositivos**: el E2E registra 60 seguido de un abono final de 40, no una carrera 40+60 en dos dispositivos.
 
 ### 1.4 Evidencia que ya existe (resumen con rutas)
 
@@ -53,7 +53,36 @@ Esas verificaciones no se repitieron aquí. DEV no ejecutó pruebas, SQL ni cons
 - **Desconocido:** retraso del reintento tras reconectar y parada del stream tras Fast Refresh (`e2e-android-autenticado.json`).
 - **Confirmado:** no hay retención ni purga de los recibos de `private.vaulto_sync_lote` (`docs/PROTOCOLO-SYNC-ATOMICO.md`).
 
-### 1.6 Autorizaciones y coordinación que siguen necesarias
+### 1.6 Inventario de dispositivos: sesión actual frente a evidencia histórica
+
+- **Sesión del 2026-10-31 (observado por DEV con `adb devices`):** un solo emulador conectado, `emulator-5554`. No hay un segundo dispositivo confirmado. Esto describe el inventario actual; no invalida la evidencia histórica.
+- **Evidencia histórica (2026-10-30, `e2e-android-autenticado.json`, campo `clientes`):** APK de desarrollo en `emulator-5554` (VaultoQA1) y `emulator-5556` (VaultoQA2), Metro en localhost y pasarela QA loopback con TLS verificado en el host. Backend `pqxvttkyevbkfdhmcmxu`, migraciones 0001–0016. DEV solo leyó el JSON y no repitió la ejecución.
+
+Casos del archivo histórico (todos `passed: true`) y lo que sugieren:
+
+| Caso registrado | Qué sugiere | Criterio relacionado |
+|---|---|---|
+| «D1 y D2 sin conexion, abono 60 en cada uno; ambos muestran saldo 40 localmente» | 60+60 offline concurrente sobre deuda 100 en dos dispositivos | #25 escenario; #24 criterio 6 |
+| «Reinicio de la app en D1 sin conexion … abono pendiente y KPI Debo 40 conservados» | La cola persiste tras reiniciar sin red (en D1) | #25 «reinicio» |
+| «D1 reconecta: servidor con 1 pago (60, Abono D1), saldo 40» | Solo un lote se aplica | #24 criterio 6 |
+| «D2 reconecta: rechazo 23514 -> Revisar abono pendiente -> Anular abono -> cola desbloqueada» | Rechazo del lote de D2 y anulación explícita desde la UI | #25 criterios 1–3 |
+| «Operacion posterior en D2 (egreso 20.000) sincroniza; historial de D2 converge a Abono D1» | Una operación válida posterior sincroniza tras la anulación | #25 criterio 3 |
+| «Abono final 40 en D1: deuda saldada, saldo 0; servidor pagos 60+40, 11 lotes applied + 1 cancelled» | Deuda saldada sin pagos duplicados; un recibo `cancelled` | #24 criterio 6 (parcial; es secuencial, no 40+60 concurrente) |
+| «Cambio de cuenta en D2 A -> B -> C -> A …» | Aislamiento al cambiar de cuenta en el mismo dispositivo | #25 «cambio de cuenta» (parcial) |
+
+Limitaciones que el propio archivo registra: tras reconectar, D2 **no reintentó la subida rechazada hasta reiniciar la app** («Desconocido»); el stream de descarga de D2 dejó de aplicar checkpoints tras un Fast Refresh hasta reiniciar; la revocación solo se verificó en la UI («Supuesto»). Su lista `noCubierto` incluye la pérdida de confirmación de un lote aplicado (solo pgTAP y pruebas del conector), la escritura directa de un cliente anterior a 0012 (cubierta después, el 2026-10-31, por `issue24-old-client-verified.json`), el APK standalone en emulador (fallo TLS por antivirus) e iOS (fuera de alcance por decisión del usuario).
+
+**Qué aparece demostrado a la luz de esos artefactos**
+- #25: el escenario base («dos dispositivos … abonos de 60 sobre deuda de 100 … el segundo resuelve su rechazo y puede continuar») se ejecutó en dos development builds con datos sintéticos, con rechazo, anulación explícita y operación posterior (criterios 1, 2, 3 y parte del 5).
+- #24: 60+60 en SQL y en dos emuladores; idempotencia por reenvío en SQL y por pérdida de respuesta HTTP sintética; el remoto acepta el protocolo.
+
+**Qué no prueban o sigue incierto**
+- El criterio 4 de #25 completo: la pérdida de respuesta con el SDK nativo no se ejercitó; el reinicio documentado fue en D1 sin red (D2 se reinició para forzar el reintento); el cambio de cuenta no se probó con una cola rechazada pendiente. La conservación de `clientId`, IDs de lote y cola con el SDK nativo es **Desconocida** según ese archivo.
+- 40+60 concurrente entre dispositivos, iOS y dispositivo físico.
+- La carrera SQL no valida PowerSync ni dispositivos; el E2E es una ejecución manual única que DEV no reprodujo.
+- **Si estos artefactos satisfacen los criterios actuales del Issue #25 es Desconocido**: ese juicio es del usuario/coordinador. `docs/qa/pending-acceptance-25-24-21-18.md` no existía en el worktree del orquestador al redactar esta corrección, así que no se contrastó con él. No se modificó nada en GitHub.
+
+### 1.7 Autorizaciones y coordinación que siguen necesarias
 
 - Confirmar con el usuario si el despliegue del 2026-10-29 fue el aprobado y cerrar la discrepancia con el cuerpo del Issue.
 - Autorización explícita del usuario para: repetir pruebas con escrituras sintéticas en el remoto, corte de clientes antiguos y cualquier migración nueva (incluida la restricción de la publicación).
@@ -82,7 +111,7 @@ Aclaración de historial: `9f32bdb` y su reversión `24434a8` están en `feature
 
 ## 3. Resumen revisable por el coordinador (tras aprobación del usuario)
 
-1. **#24:** el backend remoto está, según los archivos, en 0001–0016 con RPC, RLS, grants y PowerSync alineados; el cliente antiguo es rechazado con `23514`; 60+60, 40+60 e idempotencia tienen evidencia SQL local, E2E Android en dos dispositivos y pérdida de respuesta HTTP sintética. Quedan: aclarar la discrepancia sobre el despliegue, revisión de lmilo, repetición independiente de 60+60/40+60 y de idempotencia con el SDK nativo (bloqueada por el arranque del APK), decisión sobre clientes antiguos y la propuesta de restringir la publicación `powersync`.
+1. **#24:** el backend remoto está, según los archivos, en 0001–0016 con RPC, RLS, grants y PowerSync alineados; el cliente antiguo es rechazado con `23514`; 60+60 tiene evidencia SQL local y E2E en dos emuladores (2026-10-30); 40+60 solo en SQL local; la idempotencia, en SQL y en pérdida de respuesta HTTP sintética. La sesión del 2026-10-31 solo tuvo un emulador conectado; eso no invalida la evidencia histórica ni la reemplaza. Quedan: aclarar la discrepancia sobre el despliegue, revisión de lmilo, decidir si hace falta repetir 60+60/40+60 y la idempotencia con el SDK nativo (bloqueada por el arranque del APK), decisión sobre clientes antiguos y la propuesta de restringir la publicación `powersync`.
 2. **#18:** la documentación principal está integrada; faltan reconciliar los residuos listados, revisar los documentos históricos y obtener la confirmación de lmilo. No es una prueba de despliegue.
 3. **No ocurrió en esta tarea:** pruebas, escrituras remotas, comentarios, contacto con personas, push, PR ni cierre de issues. Se necesitan coordinación externa y autorización del usuario para cualquier despliegue o escritura remota.
 
@@ -91,4 +120,5 @@ Aclaración de historial: `9f32bdb` y su reversión `24434a8` están en `feature
 - Lectura de `AGENTS.md`, `docs/PLAN-MVP1.md`, `docs/PROTOCOLO-SYNC-ATOMICO.md`, `docs/DESPLIEGUE-PRIORIDADES-MVP1.md`, `docs/VALIDACION-PRIORIDADES-2026-10-29.md`, `docs/qa/issue18-actualizacion.md`, `supabase/migrations/0012_*.sql` y los JSON de `docs/validaciones/2026-10-29/` y (solo lectura, otro worktree) `2026-10-30/`.
 - `gh issue view 24` y `18`, `gh pr list` y `gh pr checks 29` (lecturas).
 - `git merge-base --is-ancestor 089c07e HEAD` → 0 (el PR #29 está en esta rama).
-- Sin pruebas ni linters: solo se añade documentación.
+- Corrección posterior: relectura de `e2e-android-autenticado.json` y `carreras-sql-qa.json` por ruta absoluta en el worktree `ORQUESTADOR-Codex-Main` y de `gh issue view 25`.
+- Sin pruebas ni linters: solo se modifica documentación.
