@@ -91,28 +91,59 @@ Limitaciones que el propio archivo registra: tras reconectar, D2 **no reintentó
 
 ## 2. Issue #18 — Alinear docs del spine al modelo canónico
 
-### 2.1 Documentación frente a despliegue
+Conciliación de solo lectura del cuerpo remoto del Issue (`gh issue view 18 --repo FPI-App/vaulto --json body,state`: **OPEN**, seguimiento del 29/10/2026) y de los hallazgos históricos 1–7 de `docs/qa/issue18-actualizacion.md` frente al árbol documental **actual** de `ORQUESTADOR-Codex-Main` (HEAD `b721bab`, rama `orchestration/issue-26`, PR #37 abierto; el árbol rastreado estaba limpio, solo había archivos sin rastrear en `docs/validaciones/2026-10-31/`). DEV leyó esos archivos sin modificarlos. Marcas: **Corregido** (la contradicción ya no está en el árbol actual), **Sigue desactualizado**, **Requiere lmilo**, **Desconocido**.
 
-- **Documentación (alcance de #18):** `ARQUITECTURA.md` §1, `supabase/policies/README.md`, README de la app, runbooks y plan. El Issue lo dice expresamente: «Documentar no prueba despliegue».
-- **Despliegue (alcance de #6/#24):** aplicación remota de migraciones, PowerSync y sincronización entre dispositivos. Ningún criterio de #18 depende de ejecutarlos.
-- **Estado de integración:** el PR #22 (documentación de cifrado) figura `MERGED` y el #29 también, así que el primer criterio («Revisar e integrar documentación de PR #22 y rama atómica #23, #24») está integrado en `main`. Falta la revisión documentada de que los textos coinciden con el código.
+### 2.1 Documentación frente a infraestructura desplegada
 
-### 2.2 Confirmaciones de revisión que quedan
+- **Documentación (alcance de #18):** el texto de `ARQUITECTURA.md`, `supabase/policies/README.md`, READMEs, plan y runbooks. El Issue dice: «Documentar no prueba despliegue».
+- **Infraestructura desplegada (alcance de #6/#24):** migraciones remotas, PowerSync Cloud y sync entre dispositivos. Lo que los documentos dicen sobre ello (p. ej. `docs/PLAN-MVP1.md`, «Estado contrastado — 2026-10-30», filas «Confirmado» de 0001–0016 y de #24) es una afirmación documental respaldada por `validaciones/`; DEV no la revalidó en esta tarea. Ninguna fila de #18 requiere desplegar nada.
 
-| Criterio de #18 | Estado | Referencia |
-|---|---|---|
-| Revisar e integrar la documentación de PR #22 y de la rama atómica | Integrado (PR #22 y #29 fusionados). Revisión DEV hecha sobre el diff local del coordinador. | `docs/qa/issue18-actualizacion.md`. Los documentos históricos (`INICIO-TRACK-B`, `ENTREGA-PENDIENTES-EDAV`, `AVANCE-TRACK-B`, `DIAGNOSTICO-*`, `VALIDACION-SYNC-CIFRADO`) **no se revisaron** y pueden contradecir el estado actual. |
-| Reconciliar checklists, rutas antiguas y runbooks con lo implementado | **Abierto.** Residuos que DEV señaló: `SQLCIPHER_DEV_KEY` en `.env.example`; `ANON_KEY` en `app/README.md`, `docs/INFRA-SETUP.md:102` y `docs/PLAN-MVP1.md`; mención a `README-OWNER.md` inexistente; árbol de `lib/` incompleto; `sync/` descrito con «resolución de conflictos»; `supabase/README.md` con edge functions. | Tabla de hallazgos 1–7 en `docs/qa/issue18-actualizacion.md`. **Desconocido:** cuáles quedaron corregidas después en el worktree del coordinador; DEV no volvió a compararlas. |
-| Confirmar coordinación con lmilo en la revisión compartida | **Abierto.** No hay evidencia de que lmilo haya revisado `ARQUITECTURA.md` y `supabase/policies/README.md`. | Requiere contacto externo, no realizado. |
-| Decisión sobre `SQLCIPHER_DEV_KEY` y `ANON_KEY` → `PUBLISHABLE_KEY` | Sin respuesta registrada. | Preguntas opcionales de `docs/qa/issue18-actualizacion.md`. |
-| Sync Streams en la imagen autoalojada `journeyapps/powersync-service:1.27.0` | **Desconocido.** | `docs/qa/issue18-actualizacion.md`, «NO verificado». |
+### 2.2 Elementos actuales del Issue #18
 
-Aclaración de historial: `9f32bdb` y su reversión `24434a8` están en `feature/dev-features`. Al integrar el informe de #18 hay que tomar solo el commit que añade el informe, no esos dos (ver `docs/qa/issue18-actualizacion.md`, «Aclaración de proceso»).
+El cuerpo remoto contiene la frase inicial (actualizar `ARQUITECTURA.md` §1 y `supabase/policies/README.md`, «Confirmar con lmilo antes de la primera migración») y tres casillas, **todas sin marcar** en GitHub.
+
+| Elemento del Issue | Estado según el árbol actual | Evidencia (ruta y línea/sección) | Pendiente |
+|---|---|---|---|
+| Actualizar `ARQUITECTURA.md` §1: pivot `espacio_miembro`, `espacio_id` NOT NULL salvo `espacio` | **Corregido** en el texto | `ARQUITECTURA.md` §1 «Modelo canónico del esquema» (línea 7); línea 20 («la autorización se resuelve mediante `espacio_miembro`, no con un `user_id` suelto»); subsección «Por qué `espacio_id` es obligatorio» (línea 24; línea 25 sobre filas huérfanas); línea 58 (propiedad y grants 0007/0008/0010/0011). | Confirmación de lmilo (ver abajo). |
+| Actualizar `supabase/policies/README.md` | **Corregido** | `supabase/policies/README.md` línea 5 («El pivot `espacio_miembro` es el corazón del modelo»), línea 7 (aislamiento por espacio, no por `user_id`), línea 3 (trigger de lote desde 0012; 0013–0016) y línea 40 (propietario de `espacio`). | Confirmación de lmilo. |
+| «Confirmar con lmilo antes de la primera migración» | **Requiere lmilo.** Es texto histórico: las migraciones 0001–0016 ya existen y, según los documentos, están aplicadas; la condición «antes de la primera migración» ya no es alcanzable. | `docs/PLAN-MVP1.md` línea 29: «no se ha enviado un aviso externo a lmilo en esta ejecución». | Decidir si se reinterpreta como confirmación posterior. DEV no contactó a nadie. |
+| ☐ Revisar e integrar documentación de PR #22 y de la rama atómica (#23, #24) | **Integrado en el repositorio; casilla sin marcar.** PR #22 y PR #29 aparecen `MERGED` (`gh pr list`); `ARQUITECTURA.md` §2, «Estado implementado en 0012–0016» (línea 46) y `docs/PROTOCOLO-SYNC-ATOMICO.md` reflejan el protocolo. Ediciones posteriores de documentación: PR #37, abierto. Revisión de DEV: `docs/qa/issue18-actualizacion.md`. | Líneas citadas; último commit de `ARQUITECTURA.md`: `8f68b6f`. | Que el responsable marque la casilla; la revisión del PR #37 sigue abierta. |
+| ☐ Reconciliar checklists/rutas antiguas del plan, README y runbooks sin presentar pruebas pendientes como ejecutadas | **Mayormente corregido, con residuos.** Ver 2.3 y 2.4. | `docs/PLAN-MVP1.md` líneas 16–29 («Estado contrastado») declaran que las casillas históricas sin marcar no prueban ausencia de código; `docs/INFRA-SETUP.md` línea 19 distingue provisión de estado confirmado. | Residuos de 2.4. |
+| ☐ Confirmar coordinación con lmilo en la revisión compartida | **Requiere lmilo / revisión externa pendiente.** No consta ninguna revisión de lmilo. | `docs/PLAN-MVP1.md` línea 29 dice expresamente que no se envió aviso; `ARQUITECTURA.md`, `supabase/policies/README.md` y `docs/DESPLIEGUE-PRIORIDADES-MVP1.md` no registran confirmación. | Revisión de lmilo. DEV no inventa ni solicita ninguna. |
+| «Documentar no prueba despliegue…» | **Consistente.** | `supabase/policies/README.md` línea 3: «La existencia del archivo en Git no prueba su aplicación remota». | — |
+
+### 2.3 Hallazgos históricos 1–7 de `docs/qa/issue18-actualizacion.md`
+
+| # | Hallazgo histórico | Estado actual | Evidencia en el árbol actual |
+|---|---|---|---|
+| 1 | `.env.example` declaraba `SQLCIPHER_DEV_KEY` | **Corregido** | `.env.example` líneas 14–16: «No configurar una llave SQLCipher global en variables de entorno». `SQLCIPHER_DEV_KEY` no aparece en `.env.example`, `README.md`, `app/README.md` ni `docs/*.md`. |
+| 2 | `app/README.md`, `INFRA-SETUP.md` y plan usaban `ANON_KEY` | **Corregido** (se adoptó `PUBLISHABLE_KEY`, con `ANON_KEY` como compatibilidad) | `app/README.md` líneas 25–26 («`ANON_KEY` sigue admitida como alternativa legacy»); `docs/INFRA-SETUP.md:102`; `docs/PLAN-MVP1.md:175` (B.0.5); `app/.env.example` líneas 13–14. |
+| 3 | `app/README.md` mencionaba `README-OWNER.md` inexistentes | **Corregido** | Sin coincidencias de `README-OWNER` en `app/README.md`, `README.md` ni `docs/PLAN-MVP1.md`; los archivos tampoco existen en `app/src/features/*`. |
+| 4 | Árbol de `lib/` de `app/README.md` incompleto o mal indentado | **Corregido** | `app/README.md` líneas 64–73 listan `supabase.ts`, `powersync/`, `sync/`, `db/`, `auth/` (línea 69), `deudas/`, `espacio/`, `navigation/` y `ui/`. |
+| 5 | `README.md` describía `sync/` con «resolución de conflictos» y omitía `lib/db/` | **Corregido** | `README.md` líneas 41–43: `powersync/` (provider), `db/` («Llaves, sesiones y migración legacy»), `sync/` («PowerSync, outbox y recuperación por RPC»). |
+| 6 | `supabase/README.md` mencionaba edge functions/Deno | **Corregido** | `supabase/README.md` línea 12: «Reservado; sin funciones Deno implementadas»; la línea 3 describe esquema, RLS y RPC. |
+| 7 | `docs/PLAN-MVP1.md` conservaba checklists sin marcar y B.0.5 con `ANON_KEY` | **Parcialmente corregido** | La nota de contraste (líneas 16–29) existe y B.0.5 usa `PUBLISHABLE_KEY` (línea 175). Siguen 21 casillas sin marcar y 0 marcadas (`grep -c`), p. ej. A.1 (línea 139) y B.0.1/B.0.3 (líneas 171 y 173): la nota las declara históricas, pero **siguen siendo ambiguas** frente a lo implementado. |
+
+Esta tabla comprueba el estado actual; no repite la revisión de DEV sobre el diff local anterior.
+
+### 2.4 Residuos y puntos no verificados
+
+- **Sigue desactualizado (parcial):** las 21 casillas históricas sin marcar de `docs/PLAN-MVP1.md` (hallazgo 7). Marcarlas o archivarlas es una decisión editorial del coordinador o del equipo.
+- **Sin conciliar:** `docs/INICIO-TRACK-B-2026-10-26.md`, `docs/ENTREGA-PENDIENTES-EDAV-2026-10-26.md`, `docs/AVANCE-TRACK-B-2026-10-28.md`, `docs/DIAGNOSTICO-*` y `docs/VALIDACION-SYNC-CIFRADO-2026-10-27.md` no se revisaron. Por ejemplo, `AVANCE-TRACK-B-2026-10-28.md` líneas 5–6 afirma que #18 está «In Progress»: es una afirmación histórica.
+- **No existen o no se revisaron a fondo:** `docs/infra/` no existe en `ORQUESTADOR-Codex-Main`; `docs/decisiones/` solo contiene `0001-repo-mono.md` (no se comprobó su relación con #18). De `docs/DEMO-MVP1.md` y `docs/DESPLIEGUE-PRIORIDADES-MVP1.md` solo se buscaron términos obsoletos (`edge`, `SQLCIPHER_DEV`, `ANON`, `README-OWNER`, `contracts/`) sin coincidencias; no se auditaron completos.
+- **Desconocido:** el soporte de Sync Streams en la imagen autoalojada `journeyapps/powersync-service:1.27.0` (`docs/INFRA-SETUP.md` línea 79 lo trata como distinción documentada); no se comprobó.
+- **Historial de esta rama:** `9f32bdb` y su reversión `24434a8` siguen en `feature/dev-features`. Al integrar, tomar solo el informe de #18 (ver `docs/qa/issue18-actualizacion.md`, «Aclaración de proceso»).
+
+### 2.5 Qué sigue pendiente de revisión externa
+
+- Confirmación de lmilo de `ARQUITECTURA.md` §1 y `supabase/policies/README.md` (casilla 3 y frase inicial del Issue). **No consta que haya ocurrido; DEV no la da por hecha.**
+- Revisión del PR #37, que concentra las ediciones de documentación posteriores.
+- Marcar las casillas del Issue: corresponde al responsable tras la revisión; DEV no modifica GitHub.
 
 ## 3. Resumen revisable por el coordinador (tras aprobación del usuario)
 
 1. **#24:** el backend remoto está, según los archivos, en 0001–0016 con RPC, RLS, grants y PowerSync alineados; el cliente antiguo es rechazado con `23514`; 60+60 tiene evidencia SQL local y E2E en dos emuladores (2026-10-30); 40+60 solo en SQL local; la idempotencia, en SQL y en pérdida de respuesta HTTP sintética. La sesión del 2026-10-31 solo tuvo un emulador conectado; eso no invalida la evidencia histórica ni la reemplaza. Quedan: aclarar la discrepancia sobre el despliegue, revisión de lmilo, decidir si hace falta repetir 60+60/40+60 y la idempotencia con el SDK nativo (bloqueada por el arranque del APK), decisión sobre clientes antiguos y la propuesta de restringir la publicación `powersync`.
-2. **#18:** la documentación principal está integrada; faltan reconciliar los residuos listados, revisar los documentos históricos y obtener la confirmación de lmilo. No es una prueba de despliegue.
+2. **#18:** el texto de `ARQUITECTURA.md` §1 y `supabase/policies/README.md` ya refleja el modelo canónico y seis de los siete hallazgos históricos están corregidos; el séptimo (21 casillas históricas del plan) queda parcial. Siguen abiertos los documentos históricos no revisados y la confirmación de lmilo, que no consta. Es corrección documental, no prueba de despliegue (ver 2.1–2.5).
 3. **No ocurrió en esta tarea:** pruebas, escrituras remotas, comentarios, contacto con personas, push, PR ni cierre de issues. Se necesitan coordinación externa y autorización del usuario para cualquier despliegue o escritura remota.
 
 ## 4. Verificación hecha para este informe
