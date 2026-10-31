@@ -64,10 +64,10 @@ Destino del informe: `docs/qa/pending-acceptance-25-24-21-18.md`
 - **Reconciliación de Criterios**:
   1. *Abrir y revisar PR pequeño contra feat/edav-sync-cifrado; coordinar con lmilo porque afecta la subida de las ocho tablas*:
      - **Estado**: **Pendiente**.
-     - **Evidencia**: PR #37 fue abierto por edav desde la rama `orchestration/issue-26` hacia `main` (commit head `a914e2d7f35e1f6150556597f4e87ff13abfb4c9`), pero la revisión conjunta y coordinación técnica con lmilo está pendiente. Por directiva de AGENTS.md, QA no contacta a colaboradores externos.
+     - **Evidencia**: PR #37 fue abierto por edav desde la rama `orchestration/issue-26` hacia `main` (commit head actual `b721bab4b4443fdc89a31d6d9f6dbdcb68d9c6c3`, anteriormente `a914e2d`), pero la revisión conjunta y coordinación técnica con lmilo está pendiente. Por directiva de AGENTS.md, QA no contacta a colaboradores externos.
   2. *Verificar CI del SHA exacto*:
      - **Estado**: **Confirmado**.
-     - **Evidencia**: GitHub Actions en ejecución 41192681667 (duración 46 s) aprobó la totalidad de las 230 pruebas (79 shared + 151 app), `typecheck` y `lint` para el SHA `a914e2d7f35e1f6150556597f4e87ff13abfb4c9`.
+     - **Evidencia**: GitHub Actions en ejecución 41192959696 (duración 41 s) aprobó la totalidad de las 230 pruebas (79 shared + 151 app), `typecheck` y `lint` para el SHA actual `b721bab4b4443fdc89a31d6d9f6dbdcb68d9c6c3` (la ejecución histórica previa 41192681667 sobre `a914e2d` también resultó aprobada en 46 s).
   3. *Inspeccionar en solo lectura el destino remoto, migraciones aplicadas, grants y exposición del esquema private*:
      - **Estado**: **Confirmado (Modo Solo Lectura)**.
      - **Evidencia**:
@@ -140,7 +140,7 @@ Destino del informe: `docs/qa/pending-acceptance-25-24-21-18.md`
 
 | Categoría de Prueba | Herramienta y Entorno | Alcance Realmente Acreditado | Lo que NO Acredita (Límites) |
 | :--- | :--- | :--- | :--- |
-| **CI / Pruebas Unitarias** | GitHub Actions (run 41192681667), Vitest (`230 pruebas: 79 shared + 151 app`), `tsc`, ESLint | Tipos estáticos, reglas de formato, dominio puro (cálculos de deudas y saldos), helpers puros (`qaStorageRemote`, `qaSyncRecovery`), y máquina de estados abstracta de reintentos (`reactivacionSubida.test.ts`). | No valida el runtime nativo de SQLite, SQLCipher compilado (`libop-sqlite.so`), PowerSync nativo (`libpowersync.so`), `expo-secure-store` en hardware ni caídas reales de radio móvil. |
+| **CI / Pruebas Unitarias** | GitHub Actions (run actual 41192959696 sobre SHA `b721bab`, histórico 41192681667), Vitest (`230 pruebas: 79 shared + 151 app`), `tsc`, ESLint | Tipos estáticos, reglas de formato, dominio puro (cálculos de deudas y saldos), helpers puros (`qaStorageRemote`, `qaSyncRecovery`), y máquina de estados abstracta de reintentos (`reactivacionSubida.test.ts`). | No valida el runtime nativo de SQLite, SQLCipher compilado (`libop-sqlite.so`), PowerSync nativo (`libpowersync.so`), `expo-secure-store` en hardware ni caídas reales de radio móvil. |
 | **Backend / HTTP Remoto** | PostgREST y RPCs en Supabase `pqxvttkyevbkfdhmcmxu` mediante proxy local con intercepción socket-drop (`test-drop-proxy.mjs`) | Idempotencia en servidor de `aplicar_lote_sync` y `cancelar_lote_abono`, generación de recibos en `private.vaulto_sync_lote`, restricción de permisos para rol `anon`, y bloqueo de clientes anteriores con SQLSTATE 23514. | No acredita la experiencia en dispositivo móvil, el ciclo de vida de la aplicación Android ni la recuperación ante desconexiones físicas del sistema operativo. |
 | **Nativo Dev-Only (1 AVD)** | `emulator-5554` (`VaultoQA1`), dev-client cargando rutas aisladas `/qa-storage` y `/qa-sync-recovery`, proxy Metro loopback | Exportación a base cifrada SQLCipher en disco Android, preservación de cola y `clientId`, nuevo proceso tras `force-stop`, reconexión y drenado con SDK PowerSync real, y aislamiento por usuario. | Limitado exclusivamente a rutas de desarrollo con datos sintéticos. Ejecutado en exactamente **1 emulador Android** (sin concurrencia real de 2 dispositivos). No valida la interfaz del producto. |
 | **Build de Producto EAS** | APK de desarrollo EAS (`c43c9c15-5167-4ae3-8ecf-7d878efefdf8`), instalado con firma en `emulator-5554` | Descarga de binario compilado e instalación con reemplazo de paquete (`adb install -r`). | **No Verificado / Fallido**: El proceso no supera la inicialización nativa y termina en ANR (`native-product-startup.json`). El dashboard del producto no se renderiza. |
@@ -152,7 +152,7 @@ Destino del informe: `docs/qa/pending-acceptance-25-24-21-18.md`
 | Comando / Verificación | Parámetros / Entrada | Resultado Exacto Registrado | Ruta de Artefacto / Fuente |
 | :--- | :--- | :--- | :--- |
 | `adb devices` | N/A (solo lectura) | `emulator-5554 device` | Inspección directa en sesión de trabajo |
-| `gh pr view 37` | `--json statusCheckRollup` | CI exitoso en run 41192681667 (46 s, SHA `a914e2d`) | GitHub Actions / PR #37 |
+| `gh pr view 37` | `--json statusCheckRollup` | CI exitoso en run 41192959696 (41 s, SHA `b721bab`; histórico run 41192681667, 46 s, SHA `a914e2d`) | GitHub Actions / PR #37 |
 | Inspección RLS y migraciones (Supabase CLI) | Destino `pqxvttkyevbkfdhmcmxu` | Migraciones 0001–0016; 8 tablas con RLS; 0 grants de borrado físico; RPC solo authenticated | `docs/validaciones/2026-10-30/issue24-backend-readonly-1793421007115.json` |
 | `powersync fetch config` / `status` | Comparación SHA-256 | Hash `4bd50a03...` idéntico a `powersync/sync-config.yaml`; réplica inicial completada sin errores | `docs/validaciones/2026-10-30/issue24-powersync-config.json`, `issue24-powersync-status.json` |
 | PostgREST esquema privado | `Accept-Profile: private` | HTTP 406 (`PGRST106`), `privateExposed: false` | `docs/validaciones/2026-10-30/issue24-private-exposure.json` |
