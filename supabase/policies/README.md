@@ -40,6 +40,8 @@ La función helper se declara `security definer` con `search_path = public`. Est
 | `espacio` | propietario **o** `is_espacio_member(id)` | `owner_user_id = auth.uid()` | propietario vigente, conservando `owner_user_id` |
 | `espacio_miembro` | propio (`user_id = auth.uid()`) **o** miembro del espacio | owner del espacio | owner del espacio |
 | `perfil` | propio (`id = auth.uid()`) **o** miembro del espacio | propio **y** miembro del espacio | solo propio |
+
+> **RLS vs sync actual:** la RLS de `perfil` permite leer también los perfiles de otros miembros del espacio (modo pareja), pero `powersync/sync-config.yaml` sincroniza hoy **solo el perfil propio** (`id = auth.user_id()`). El sync es más estricto que la RLS; si se habilita el modo pareja habrá que ampliarlo de forma deliberada.
 | `cuenta` | miembro del espacio | miembro del espacio | miembro del espacio |
 | `categoria` | miembro del espacio | miembro del espacio | miembro del espacio |
 | `movimiento` | miembro del espacio | miembro del espacio | miembro del espacio |
@@ -61,7 +63,12 @@ Notas sobre los casos especiales:
 
 ## Coherencia con las reglas de sincronización de PowerSync
 
-PowerSync define *sync rules* que deben replicar exactamente el alcance de la RLS. El parámetro natural del bucket es el conjunto de espacios del usuario:
+Las reglas de sync deben quedar dentro del alcance de la RLS. Hay **dos formatos**, no equivalentes literales:
+
+- **PowerSync Cloud (en uso):** Sync Streams `edition: 3` en `powersync/sync-config.yaml`. El coordinador comprobó el 30/10/2026 que coincide byte a byte con la configuración remota; el hash lo verifica el coordinador.
+- **PowerSync autoalojado (solo local):** `supabase/sync_rules.yaml`, formato legacy de *bucket definitions* para la imagen 1.27.0. No lo cambies sin verificar el soporte de esa versión.
+
+El esbozo siguiente usa el formato legacy y es **ilustrativo**; el contrato vigente es el archivo del repositorio que corresponda:
 
 ```yaml
 # Esbozo de sync rules (referencia; la definición real vive en la instancia de PowerSync)
