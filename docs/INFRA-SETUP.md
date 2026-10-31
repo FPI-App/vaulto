@@ -57,7 +57,7 @@ actualizado: 2026-06-26
   - Función helper RLS `espacios_del_usuario()` → `select espacio_id from espacio_miembro where user_id = auth.uid() and deleted_at is null`.
   - Trigger genérico `set_updated_at()` para mantener `updated_at`.
   - `gen_random_uuid()` disponible (extensión `pgcrypto` si hace falta).
-- [ ] Aplicar local: `pnpm db:migrate` (**destructivo**: ejecuta `supabase db reset`; solo en una base local desechable y con autorización si hay duda sobre el destino).
+- [ ] Aplicar local: `pnpm db:migrate` (reset con todas las migraciones).
 - [ ] Aplicar remoto: `supabase db push`.
 - [ ] Regenerar tipos: `pnpm db:types` (escribe `packages/shared/src/types/database.ts`).
 - [ ] Habilitar **RLS en todas** las tablas con su política base por `espacios_del_usuario()`; casos especiales: `espacio` (por `id`), `espacio_miembro` (`user_id = auth.uid()` o pivot), `perfil` (`id = auth.uid()` o miembro).
@@ -95,7 +95,7 @@ actualizado: 2026-06-26
 - [ ] Copiar `cp .env.example .env`.
 - [ ] Completar:
   - `EXPO_PUBLIC_SUPABASE_URL=` (paso 1)
-  - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=` (paso 1; pública por diseño, la seguridad la da RLS; `EXPO_PUBLIC_SUPABASE_ANON_KEY` sigue aceptándose por compatibilidad)
+  - `EXPO_PUBLIC_SUPABASE_ANON_KEY=` (paso 1; pública por diseño, la seguridad la da RLS)
   - `EXPO_PUBLIC_POWERSYNC_URL=` (paso 4)
 - [ ] **NO commitear** el `.env` (verificar `git status` — debe estar ignorado).
 - [ ] Compartir las keys con lmilo por canal seguro (gestor de secretos del equipo / 1Password / mensaje cifrado), **nunca por el repo, PR, ni chat en claro**.

@@ -43,7 +43,7 @@ Cero archivos compartidos en código de feature. Cero espera mutua. Lo único co
 | `app/src/lib/`, `app/src/theme/`, `app/src/components/` (compartidos del spine) | **co-propiedad** — cambios solo por PR pequeño y avisado; no es zona de trabajo de feature |
 | `supabase/` (infra, migraciones, RLS, conector PowerSync) | **edav** (Track B) |
 | `packages/shared/src/domain/deudas`, `powersync` schema, impl de `DeudasSelectors` | **edav** (Track B) |
-| `packages/shared/src/domain/selectors.ts` (la **interfaz** `DeudasSelectors`) | spine — ya hecho; nadie lo reescribe |
+| `packages/shared/src/contracts/deudas-selectors.ts` (la **interfaz**) | spine — ya hecho; nadie lo reescribe |
 
 ### Tablas
 
@@ -102,7 +102,7 @@ No se rehace. El plan parte de aquí:
 
 - **Monorepo pnpm** (`app/`, `packages/shared/`, `supabase/`) con scripts (`app:dev`, `supabase:start`, `db:migrate`, `db:types`, `lint`, `typecheck`).
 - **App shell** Expo + Expo Router (grupos `(auth)` y `(app)`/tabs, rutas protegidas) — estructura de carpetas creada.
-- **Auth base** (cliente Supabase + correo/contraseña) — andamiaje en `app/src/lib/supabase.ts`.
+- **Auth base** (cliente Supabase + correo/contraseña) — andamiaje en `app/src/lib/supabase/`.
 - **Esquema/migraciones** — convenciones y `supabase/migrations/` listos para recibir SQL (aún vacíos de dominio).
 - **Tipos compartidos** — `packages/shared/src/types/` con `CamposTransversales` y el flujo `pnpm db:types`.
 - **Theme** — tokens del brandbook (`app/src/theme/`).
@@ -189,7 +189,7 @@ No se rehace. El plan parte de aquí:
 Vive en `packages/shared` para que nadie espere a nadie:
 
 ```ts
-// packages/shared/src/domain/selectors.ts
+// packages/shared/src/contracts/deudas-selectors.ts
 export interface VencimientoResumen {
   deudaId: string
   contraparte: string

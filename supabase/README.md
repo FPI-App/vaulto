@@ -52,7 +52,7 @@ La instancia de PowerSync se conecta a este Postgres y replica el esquema a la S
 
 ### PowerSync en local
 
-`powersync/` levanta el servicio self-hosted contra el Supabase local, con `sync_rules.yaml` montado tal cual. Ese archivo es el formato legacy de bucket definitions (solo autoalojado 1.27.0); PowerSync Cloud usa los Sync Streams de `../powersync/sync-config.yaml`, que no son equivalentes literales. Con Supabase arriba:
+`powersync/` levanta el servicio self-hosted contra el Supabase local, con `sync_rules.yaml` montado tal cual. Con Supabase arriba:
 
 ```bash
 cp supabase/powersync/.env.example supabase/powersync/.env   # completar JWT_SECRET de `supabase status -o env`
