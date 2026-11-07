@@ -2,8 +2,8 @@
 
 **Fecha:** 2026-11-07  
 **Rol:** QA Independiente Antigravity  
-**Rama QA:** `feature/qa-tests` (SHA `42a761e3274b07bff0c73b5ef3bf9892f3f9c94a`)  
-**Rama Orquestador:** `orchestration/issue-26` (SHA base `8702e8f157c2ab207912fabec8c5cc7b371e8312`, SHA revisado `2e2f8846aa6655ea3c8bcf5d9027bc8247e90a01`)  
+**Rama QA:** `feature/qa-tests` (SHA `8c3106cf1d67b27e6dbe21eb9ea7c52f0cc171b8`, base previa `42a761e3274b07bff0c73b5ef3bf9892f3f9c94a`)  
+**Rama Orquestador:** `orchestration/issue-26` (SHA base inicial `8702e8f157c2ab207912fabec8c5cc7b371e8312`, SHA preliminar DEV `2e2f8846aa6655ea3c8bcf5d9027bc8247e90a01`, SHA final corregido DEV `ca7474d2f381c9486901d75ff809f8cac2a53066`)  
 **Destino:** [`docs/qa/2026-11-07-baseline-acceptance.md`](file:///C:/Users/Emman/orca/workspaces/Vaulto/QA-Antigravity-Tests/docs/qa/2026-11-07-baseline-acceptance.md)  
 
 ---
@@ -15,11 +15,11 @@ De conformidad con las instrucciones de orquestación, se inspeccionaron los est
 | Parámetro | Worktree QA (`QA-Antigravity-Tests`) | Worktree Orquestador (`ORQUESTADOR-Codex-Main`) |
 |---|---|---|
 | **Rama actual** | `feature/qa-tests` | `orchestration/issue-26` |
-| **Commit HEAD** | `42a761e3274b07bff0c73b5ef3bf9892f3f9c94a` | `2e2f8846aa6655ea3c8bcf5d9027bc8247e90a01` (base `8702e8f`) |
+| **Commit HEAD** | `8c3106cf1d67b27e6dbe21eb9ea7c52f0cc171b8` | `ca7474d2f381c9486901d75ff809f8cac2a53066` |
 | **Ancestro común** | `bb16bb5efd11ad7e1cb03d053363980baf9b71e8` | `bb16bb5efd11ad7e1cb03d053363980baf9b71e8` |
-| **Diferencia de commits** | 6 commits por delante del ancestro (reportes y análisis de brechas) | 20 commits por delante del ancestro (harness de subida, PR #37, DEV #25) |
-| **Calidad local ejecutada** | `pnpm test`: 197/197 pasados (79 shared + 118 app); `typecheck`: 0 errores; `lint`: 0 errores | `vitest run src/lib/sync`: 41/41 pasados; `qaSyncRecovery`: 13/13 pasados |
-| **Archivos en modificación activa** | Ninguno (árbol limpio, solo carpeta `scratch/` no rastreada) | DEV Claude editando `app/src/lib/sync/reactivacionSubida.test.ts` |
+| **Diferencia de commits** | 7 commits por delante del ancestro (reportes y análisis de brechas) | 21 commits por delante del ancestro (harness de subida, PR #37, DEV #25 `2e2f884` y `ca7474d`) |
+| **Calidad local ejecutada** | `pnpm test`: 197/197 pasados (79 shared + 118 app); `typecheck`: 0 errores; `lint`: 0 errores | `vitest run src/lib/sync src/lib/db/qaSyncRecovery.test.ts`: 54/54 pasados (41 sync + 13 recovery); `typecheck`: 0 errores; `lint`: 0 errores |
+| **Archivos en modificación activa** | Ninguno (árbol limpio, solo carpeta `scratch/` no rastreada) | Ninguno tras asentar `ca7474d` (árbol con modificaciones previas aisladas en `app/package.json` y `AGENT_BOARD.md` fuera del commit DEV) |
 
 ---
 
@@ -60,27 +60,41 @@ El Issue #25 (*Resolver abonos rechazados sin bloquear la cola de sincronizació
 | # | Criterio de Aceptación | Evidencia Histórica (2026-10-29 / 2026-10-31) | Evidencia Actual (2026-11-07) | Brecha / Caso Faltante | Estado Categorizado |
 |---|---|---|---|---|---|
 | **1** | **Atomicidad e idempotencia en la corrección/anulación**<br>No descartar transacciones en silencio ni corromper saldos. | • Migraciones `0013_lote_abonos_rpc.sql` a `0016_recuperacion_anulacion.sql`: RPC `cancelar_lote_abono` y trigger `exigir_lote_sync`.<br>• `carreras-sql-qa.json`: concurrencia 60+60 rechazó sobrepago atómicamente con SQLSTATE `23514`.<br>• `issue24-response-loss-ledger.json`: saldo retenido en 40 COP con 1 abono de 60 COP. | • [`SupabaseConnector.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/SupabaseConnector.test.ts) (22 tests) pasa al 100%.<br>• [`recuperacionAbonosRechazados.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/recuperacionAbonosRechazados.test.ts) (9 tests) pasa al 100%.<br>• [`SyncRecoveryStore.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/SyncRecoveryStore.test.ts) (4 tests) pasa al 100%. | Ninguna a nivel de protocolo y backend. | **Confirmado** (Backend, RPCs y Unitarios JS) |
-| **2** | **Reconexión automática tras pérdida de red**<br>La subida pendiente debe reanudarse al volver la red sin requerir una nueva escritura CRUD local. | • `e2e-android-autenticado.json`: D2 mostró retraso («aviso retry sin cambio en ~60 s») tras recuperar red; se reinició la app para forzar el drenado.<br>• `issue25-native-reconnect-same-process.json`: en fixture dev se registró reconexión con drenado a outbox 0. | • En Orquestador (`2e2f884`), [`reactivacionSubida.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) (casos 3 y 4) valida con el bucle real del SDK (`@powersync/shared-internals` 2.4.0) que la primera línea de sync (`streamingSyncIteration`) dispara `triggerCrudUpload()` y envía la anulación pendiente sin nuevo CRUD local. | Demostrar que el cliente móvil nativo compilado (Rust / SQLCipher) reanuda inmediatamente el conector sin freeze ni espera excesiva de timers al alternar modo avión. | **Confirmado en harness JS del SDK / Desconocido en cliente móvil nativo** |
+| **2** | **Reconexión automática tras pérdida de red**<br>La subida pendiente debe reanudarse al volver la red sin requerir una nueva escritura CRUD local. | • `e2e-android-autenticado.json`: D2 mostró retraso («aviso retry sin cambio en ~60 s») tras recuperar red; se reinició la app para forzar el drenado.<br>• `issue25-native-reconnect-same-process.json`: en fixture dev se registró reconexión con drenado a outbox 0. | • En Orquestador (`ca7474d`), [`reactivacionSubida.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) (casos 3 y 4) valida con el bucle real del SDK (`@powersync/shared-internals` 2.4.0) que la primera línea de sync (`streamingSyncIteration`) dispara `triggerCrudUpload()` y envía la anulación pendiente sin nuevo CRUD local. | Demostrar que el cliente móvil nativo compilado (Rust / SQLCipher) reanuda inmediatamente el conector sin freeze ni espera excesiva de timers al alternar modo avión. | **Confirmado en harness JS del SDK / Desconocido en cliente móvil nativo** |
 | **3** | **Anulación pendiente en cambio de cuenta (A → B → A)**<br>La cancelación en A no debe transmitirse a B ni cruzar datos; al volver a A debe completarse. | • `e2e-android-autenticado.json`: secuencia A → B → C → A probada en D2. Cada usuario vio exclusivamente su espacio.<br>• `issue25-native-owner-b.json` y `issue25-native-owner-a-resume.json`: fixture nativo bloqueó acceso cruzado. | • [`SupabaseConnector.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/SupabaseConnector.ts#L19-L25): `requireSession()` valida `session.user.id === this.userId`; si la sesión cambia, aborta con error seguro sin invocar RPCs ajenos.<br>• [`qaSyncRecovery.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/db/qaSyncRecovery.ts#L50-L53) (`accesoResumeSyncQa`): valida `user` y `espacioId`, rechazando con `propietario-distinto`. | Validar en la interfaz de usuario del APK actual que el banner de recuperación persiste y permite retomar la anulación tras reautenticarse como A. | **Confirmado en lógica de dominio y unitarios / Pendiente en UI de APK actual** |
-| **4** | **Pérdida de respuesta tras aplicar lote con IDs estables y sin duplicados**<br>Si la respuesta HTTP de `aplicar_lote_sync` o `cancelar_lote_abono` se pierde tras el commit, el reintento debe ser idempotente (`already_applied` / `cancelled`). | • `issue24-25-http-response-loss.json`: corte sintético HTTP tras commit de `cancelar_lote_abono`. El reintento devolvió `{ status: 'cancelled', protocol: 1 }` sin duplicar filas. | • Orquestador commit `2e2f884`: [`reactivacionSubida.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) (casos 5 y 6) valida:<br>1) Lote aplicado con respuesta perdida: reenvía mismo `batchId` y mismo payload byte a byte, `applications === 1`, `completes === 1`, 0 duplicados.<br>2) Anulación pedida con respuesta de commit perdida: reenvía lote de anulación idéntico, `cancelCommits === 1`, `completes === 1`, decisión `cancelled`. | Reproducir el corte abrupto de paquete de red tras el commit en el cliente móvil real contra el backend Supabase `pqxvttkyevbkfdhmcmxu`. | **Confirmado en harness JS SDK / Pendiente de verificación de red nativa en dispositivo** |
+| **4** | **Pérdida de respuesta tras aplicar lote con IDs estables y sin duplicados**<br>Si la respuesta HTTP de `aplicar_lote_sync` o `cancelar_lote_abono` se pierde tras el commit, el reintento debe ser idempotente (`already_applied` / `cancelled`). | • `issue24-25-http-response-loss.json`: corte sintético HTTP tras commit de `cancelar_lote_abono`. El reintento devolvió `{ status: 'cancelled', protocol: 1 }` sin duplicar filas. | • Orquestador commit `ca7474d`: [`reactivacionSubida.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) (casos 5 y 6) valida:<br>1) Lote aplicado con respuesta perdida: reenvía mismo `batchId` y mismo payload byte a byte, `applications === 1`, `completes === 1`, 0 duplicados.<br>2) Anulación pedida con respuesta de commit perdida: reenvía lote de anulación idéntico con `batchId` exacto `[BATCH, BATCH]`, `cancelCommits === 1`, `completes === 1`, decisión `cancelled`. | Reproducir el corte abrupto de paquete de red tras el commit en el cliente móvil real contra el backend Supabase `pqxvttkyevbkfdhmcmxu`. | **Confirmado en harness JS SDK / Pendiente de verificación de red nativa en dispositivo** |
 | **5** | **Concurrencia en dos dispositivos móviles (60 + 60 offline)**<br>D1 aplica 60; D2 recibe rechazo 23514 al reconectar, permite anulación y sincroniza operación posterior. | • `docs/validaciones/2026-10-29/e2e-android-autenticado.json`: ejecutado en `emulator-5554` (D1) y `emulator-5556` (D2) con cuentas reales en Supabase remoto. D1 aplicó 60 COP; D2 fue rechazado con 23514, anuló en UI, y sincronizó egreso posterior de 20.000 COP; historial convergió a saldo 0 con 11 lotes applied y 1 cancelled. | • En la sesión actual no hay emuladores ni dispositivos conectados para reproducir esta prueba.<br>• La lógica del conector y de la tienda de recuperación se mantiene estable en ambos repositorios. | Repetir el escenario de dos dispositivos sobre el APK actual una vez que el coordinador asigne el entorno nativo. | **Confirmado históricamente / Pendiente de repetición en build actual** |
 
 ---
 
-## 4. Inspección de Código y Harness de Sincronización en el Orquestador
+## 4. Revisión Independiente de las Entregas DEV (`2e2f884` y `ca7474d`)
 
-Se inspeccionaron los archivos del orquestador en modo de solo lectura, fijando el commit [`2e2f8846aa6655ea3c8bcf5d9027bc8247e90a01`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) como referencia:
+Se realizó una auditoría técnica en modo de solo lectura sobre las entregas de Claude DEV en el checkout del orquestador:
 
-1. [`SupabaseConnector.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/SupabaseConnector.ts):
-   - Líneas 49-56: El identificador del lote `batchId` es determinista: `${clientId}:${first.clientId}:${last.clientId}`.
-   - Líneas 57-58: Comprueba el estado de recuperación en `vaulto_sync_recovery`. Si `decision === 'requested' || decision === 'cancelled'`, conmuta de `aplicar_lote_sync` a `cancelar_lote_abono`.
-   - Líneas 79-82: Acepta estados `cancelled` o `already_applied` para anulaciones, y `applied` o `already_applied` para aplicaciones normales, validando `data.protocol === 1` y `data.batch_id === batchId`.
-   - Línea 84: Ejecuta `await transaction.complete()` liberando la cola de PowerSync de manera segura.
-2. [`reactivacionSubida.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts):
-   - Emplea `AbstractStreamingSyncImplementation` de `@powersync/shared-internals` para simular el ciclo de vida del SDK real de PowerSync sin alterar lógica de producto.
-   - Claude DEV añadió a las 01:10:01 la prueba unitaria para pérdida de respuesta en anulación, y refactorizó el doble `Red` para rastrear llamadas mediante `cancelCalls` y ledger idempotente.
-   - Verificación ejecutada por QA: 41/41 pruebas en `src/lib/sync` pasaron en 2.75 s; 13/13 pruebas en `src/lib/db/qaSyncRecovery.test.ts` pasaron en 780 ms.
-3. **Observación de límite:** Estas pruebas validan rigurosamente el bucle TypeScript/JS y la máquina de estados local, pero **no sustituyen las pruebas nativas E2E en dispositivo móvil** con SQLite cifrado (SQLCipher) y el motor de streaming nativo.
+### 4.1 Evaluación del Commit Preliminar `2e2f884`
+1. **Alcance:** Modificó únicamente [`app/src/lib/sync/reactivacionSubida.test.ts`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) e introdujo [`docs/qa/2026-11-07-issue25-dev.md`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/docs/qa/2026-11-07-issue25-dev.md). Ningún archivo de producción fue modificado.
+2. **Deficiencias detectadas en la prueba preliminar:**
+   - La nueva prueba verificaba `cancelPayloads` (el contenido serializado), pero **no registraba ni comparaba `args.p_lote_id`** en `cancelar_lote_abono`.
+   - `cancelCommits` se incrementaba basado en el ordinal global de llamadas (`!repetida` condicionado a `cancelPayloads.length > 1`), en lugar de usar un ledger idempotente indexado por lote.
+   - El informe preliminar afirmaba «54 esperadas» en lugar de reportar una ejecución acreditada con conteo verificado.
+
+### 4.2 Evaluación y Validación de la Corrección Final `ca7474d`
+El commit [`ca7474d2f381c9486901d75ff809f8cac2a53066`](file:///C:/Users/Emman/orca/workspaces/Vaulto/ORQUESTADOR-Codex-Main/app/src/lib/sync/reactivacionSubida.test.ts) corrigió integralmente los puntos señalados:
+1. **Refuerzo del doble de prueba (`Red`):**
+   - Incorpora `cancelCalls: { batchId: string; payload: string }[]`.
+   - Implementa `cancelLedger = new Map<string, string>()`: valida que si un lote ya existe en el ledger y recibe un payload diferente, lance SQLSTATE `22023`. Si es nuevo, incrementa `cancelCommits` una sola vez.
+2. **Aserciones explícitas de identidad y lote:**
+   - `expect(red.cancelCalls.map((call) => call.batchId)).toEqual([BATCH, BATCH])`: verifica que ambos envíos utilicen el mismo lote solicitado.
+   - `expect(red.cancelCalls[1]?.payload).toBe(red.cancelCalls[0]?.payload)`: identidad byte a byte.
+   - `expect(red.cancelCommits).toBe(1)` y `expect(completes).toBe(1)`: garantiza commit único en el servidor doble y vaciado único de la cola.
+3. **Calidad y límites comprobados (Ejecución independiente de QA):**
+   - `git diff --check 8702e8f..ca7474d`: **Limpio (0 advertencias de formato o espacios)**.
+   - `pnpm exec vitest run src/lib/sync src/lib/db/qaSyncRecovery.test.ts` en el orquestador: **5 archivos, 54/54 pruebas pasadas en 2.67 s**.
+   - `pnpm typecheck` en el orquestador: **Exit code 0 (0 errores)**.
+   - `pnpm lint` en el orquestador: **Exit code 0 (0 errores, 0 advertencias)**.
+4. **Distinción de capas:**
+   - El informe DEV ahora separa explícitamente el reenvío del cliente frente a la idempotencia de PostgreSQL (migración 0013 / `recuperacion_abonos.test.sql`).
+   - Los harnesses en TypeScript validan el ciclo de subida del SDK sobre RPCs simulados; **no constituyen una prueba E2E nativa**.
 
 ---
 
@@ -98,5 +112,7 @@ Para avanzar hacia la aceptación final del MVP sin riesgos de colisión entre a
    - **Paso 3:** Solicitar anulación en modo avión («sin red») y validar que la UI presente el estado recuperable.
    - **Paso 4:** Reconectar red y verificar que la subida se reactiva automáticamente sin crear transacciones adicionales.
    - **Paso 5:** Validar que en el servidor remoto el lote figure como `cancelled` o `applied` una única vez, la cola local quede en 0 y el saldo de la deuda sea exacto (40.00 COP).
-4. **Seguridad y secretos:**
+4. **Estado de Issue #25:**
+   - **Permanece ABIERTO**: A pesar de que toda la lógica de backend, conector y harnesses JS está verificada y verde, el criterio de aceptación E2E en dispositivo móvil nativo sigue pendiente de validación en hardware/emulador real.
+5. **Seguridad y secretos:**
    - Mantener las bases de datos de Supabase remoto en modo de solo lectura para auditoría. Prohibido ejecutar scripts mutantes o RPCs destructivas que afecten datos de producción o cuentas reales.
