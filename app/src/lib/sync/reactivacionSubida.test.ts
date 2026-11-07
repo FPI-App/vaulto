@@ -31,7 +31,8 @@ class Red {
   loseNextResponse = true
   loseNextCancelResponse = false
   cancelCommits = 0
-  cancelPayloads: string[] = []
+  cancelCalls: { batchId: string; payload: string }[] = []
+  cancelLedger = new Map<string, string>() // doble de la anulación: identidad por lote y contenido
   calls: { batchId: string; payload: string }[] = []
   clientIds: string[] = []
   private onDrop?: () => void
@@ -86,9 +87,11 @@ beforeEach(async () => {
         red.rpcs.push(name)
         if (!red.up) throw { code: 'NETWORK', message: 'QA-private-detail' }
         if (name === 'cancelar_lote_abono') {
-          red.cancelPayloads.push(JSON.stringify(args.p_operaciones))
-          const repetida = red.cancelPayloads.length > 1
-          if (!repetida) red.cancelCommits++ // el commit de la anulación ocurre en el servidor
+          const payload = JSON.stringify(args.p_operaciones)
+          red.cancelCalls.push({ batchId: args.p_lote_id, payload })
+          const previo = red.cancelLedger.get(args.p_lote_id)
+          if (previo !== undefined && previo !== payload) throw { code: '22023', message: 'QA-private-detail' } // mismo lote con otro contenido
+          if (previo === undefined) { red.cancelLedger.set(args.p_lote_id, payload); red.cancelCommits++ } // commit de la anulación en el doble
           if (red.loseNextCancelResponse) { red.loseNextCancelResponse = false; throw { code: 'NETWORK', message: 'QA-private-detail' } }
           return { data: { protocol: 1, batch_id: BATCH, status: 'cancelled' } }
         }
@@ -193,9 +196,10 @@ describe('Reactivación de la subida con el bucle real del SDK', () => {
     red.restore()
     await vi.waitFor(() => expect(completes).toBe(1), { timeout: RETRY_MS * 20 })
     await new Promise((resolve) => setTimeout(resolve, RETRY_MS * 4)) // un tercer envío o un segundo complete se verían aquí
-    expect(red.cancelPayloads).toHaveLength(2)
-    expect(red.cancelPayloads[1]).toBe(red.cancelPayloads[0]) // mismo payload byte a byte
-    expect(JSON.parse(red.cancelPayloads[0]!)).toEqual(operations)
+    expect(red.cancelCalls).toHaveLength(2)
+    expect(red.cancelCalls.map((call) => call.batchId)).toEqual([BATCH, BATCH]) // ambos envíos usan el lote pedido
+    expect(red.cancelCalls[1]?.payload).toBe(red.cancelCalls[0]?.payload) // mismo payload byte a byte
+    expect(JSON.parse(red.cancelCalls[0]!.payload)).toEqual(operations)
     expect(red.cancelCommits).toBe(1)
     expect(completes).toBe(1)
     expect(conteo('aplicar_lote_sync')).toBe(red.rpcs.indexOf('cancelar_lote_abono')) // tras pedir la anulación no se vuelve a aplicar
