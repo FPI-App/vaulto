@@ -60,4 +60,22 @@ describe('Selectores de deudas sobre SQLite', () => {
     expect(await selectors.getProximosVencimientos(Number.NaN)).toEqual([])
     expect(await selectors.getProximosVencimientos(-1)).toEqual([])
   })
+  it('ignora pagos eliminados y de otro espacio, y excluye saldadas de vencimientos', async () => {
+    const id = await crearDeuda(fixture.db, 'propio', { ...datos, direccion: 'me_deben' })
+    await registrarAbono(fixture.db, 'propio', id, '30')
+    await registrarAbono(fixture.db, 'propio', id, '20')
+    await fixture.db.execute("UPDATE pago SET deleted_at = '2026-01-01' WHERE monto = '20.00'")
+    await fixture.db.execute(
+      'INSERT INTO pago (id, espacio_id, deuda_id, monto) VALUES (?, ?, ?, ?)',
+      ['pago-ajeno', 'ajeno', id, '999.00'],
+    )
+    const saldada = await crearDeuda(fixture.db, 'propio', { ...datos, fecha_limite: '2026-01-01' })
+    await registrarAbono(fixture.db, 'propio', saldada, '100')
+    const selectors = new SQLiteDeudasSelectors(fixture.queries, 'propio')
+    expect(await selectors.getTotalPorDireccion('me_deben')).toBe(70)
+    expect(await selectors.getTotalPorDireccion('yo_debo')).toBe(0)
+    const venc = await selectors.getProximosVencimientos(10)
+    expect(venc).toHaveLength(1)
+    expect(venc[0]).toMatchObject({ deuda_id: id, saldo_pendiente: '70.00', direccion: 'me_deben' })
+  })
 })
