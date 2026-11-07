@@ -22,13 +22,13 @@ Las listas siguientes conservan el alcance original y son **históricas**: sus c
 | Confirmado (histórico, 2026-10-30) | Migraciones 0001–0016 remotas, RLS en las ocho tablas de dominio, guard de lotes y permisos RPC: `validaciones/2026-10-30/`. |
 | Confirmado | Selectores SQLite activos, montos decimales y protocolo de aplicación/anulación idempotente implementados. |
 | Confirmado | Recorridos Android históricos, aislamiento y conflictos: `validaciones/2026-10-29/`. No constituyen una prueba del APK con el rediseño posterior. |
-| Pendiente | #25: la anulación pendiente reactivó el SDK en Android y conservó el mismo lote en la secuencia A→B→A; resta validar simultaneidad en dos dispositivos y el arranque normal del APK final. #21: replay remoto del outbox migrado tras cierre forzado Android confirmado con un recibo; resta demostrar la migración desde la apertura normal de una base legacy. iOS queda excluido expresamente de #21 por decisión del usuario (no verificado, no pendiente). |
+| Pendiente | #25: la anulación pendiente reactivó el SDK en Android y conservó el mismo lote en la secuencia A→B→A; resta validar simultaneidad en dos dispositivos y el arranque normal del APK final (la adenda 2026-11-07 de abajo prevalece sobre esta fila para el arranque: el usuario reporta que un APK abre, con build y commit sin identificar). #21: replay remoto del outbox migrado tras cierre forzado Android confirmado con un recibo; resta demostrar la migración desde la apertura normal de una base legacy. iOS queda excluido expresamente de #21 por decisión del usuario (no verificado, no pendiente). |
 | Confirmado | #24: cliente anterior rechazado por guard (23514, cero filas), replay HTTP tras respuesta perdida con una sola fila y un recibo por lote; Cloud coincide por SHA-256 con `powersync/sync-config.yaml`. `supabase/sync_rules.yaml` sigue siendo configuración legacy local. |
 | Propuesto | Reducir publicación Postgres a tablas de dominio; requiere migración revisada y autorización de despliegue. Merge por campo/LWW no están implementados. |
 
 Los cambios compartidos se entregan en PR pequeño para revisión de ambos tracks; no se ha enviado un aviso externo a lmilo en esta ejecución.
 
-**Adenda 2026-11-07** (fuentes: `AGENT_BOARD.md`, `qa/2026-11-07-baseline-acceptance.md`; ajuste solo documental):
+**Adenda 2026-11-07** (fuentes: `AGENT_BOARD.md` y `qa/2026-11-07-baseline-acceptance.md`, esta última copia local sin seguimiento de Git al momento del ajuste; ajuste solo documental):
 
 | Estado | Evidencia y límite |
 |---|---|
