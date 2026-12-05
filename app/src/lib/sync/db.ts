@@ -14,6 +14,7 @@ import { exportLegacyDatabase } from '@/lib/db/exportLegacyDatabase'
 
 import { SupabaseConnector } from './SupabaseConnector'
 import { SyncRecoveryStore } from './SyncRecoveryStore'
+import { UsernameConflictStore } from './UsernameConflictStore'
 import { isCategorySeedIntent } from './CategorySeedIntent'
 
 const keyOptions: SecureStore.SecureStoreOptions = {
@@ -77,7 +78,7 @@ async function openUserDatabase(userId: string): Promise<PowerSyncDatabase> {
   // La base local queda disponible aunque el dispositivo no tenga conexión.
   const recovery = new SyncRecoveryStore(db)
   await recovery.init()
-  void db.connect(new SupabaseConnector(userId, recovery, (operation) => isCategorySeedIntent(db, operation))).catch(() => {})
+  void db.connect(new SupabaseConnector(userId, recovery, (operation) => isCategorySeedIntent(db, operation), new UsernameConflictStore(db))).catch(() => {})
   return db
 }
 

@@ -6,6 +6,7 @@ import { StorageError, userDatabaseIdentity } from '@/lib/db/storageErrors'
 
 import { SupabaseConnector } from './SupabaseConnector'
 import { SyncRecoveryStore } from './SyncRecoveryStore'
+import { UsernameConflictStore } from './UsernameConflictStore'
 import { isCategorySeedIntent } from './CategorySeedIntent'
 
 // Metro no reescribe URLs de workers: `pnpm web:assets` copia el worker
@@ -33,7 +34,7 @@ async function openUserDatabase(userId: string): Promise<PowerSyncDatabase> {
   }
   const recovery = new SyncRecoveryStore(db)
   await recovery.init()
-  void db.connect(new SupabaseConnector(userId, recovery, (operation) => isCategorySeedIntent(db, operation))).catch(() => {})
+  void db.connect(new SupabaseConnector(userId, recovery, (operation) => isCategorySeedIntent(db, operation), new UsernameConflictStore(db))).catch(() => {})
   return db
 }
 

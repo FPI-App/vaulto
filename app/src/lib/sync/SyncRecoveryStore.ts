@@ -1,5 +1,7 @@
 import type { QueryExecutor } from '@/lib/db/DatabaseWriter'
 
+import { USERNAME_CONFLICT_DDL } from './UsernameConflictStore'
+
 export interface SyncOperation {
   table: string
   id: string
@@ -31,6 +33,7 @@ export class SyncRecoveryStore {
       decision TEXT NOT NULL CHECK (decision IN ('blocked', 'requested', 'cancelled', 'applied')),
       created_at TEXT NOT NULL, confirmed_at TEXT
     )`)
+    await this.db.execute(USERNAME_CONFLICT_DDL)
   }
 
   async get(batchId: string, operations: readonly SyncOperation[]): Promise<RecoveryRow | null> {

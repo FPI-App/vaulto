@@ -2,7 +2,7 @@
 estado: activo
 owner: edav
 creado: 2026-06-26
-actualizado: 2026-10-30
+actualizado: 2026-11-07
 issue: FPI-App/vaulto — Track A (#A) · Track B (#B)
 implementa: edav + lmilo
 ---
@@ -13,20 +13,28 @@ implementa: edav + lmilo
 
 ---
 
-## Estado contrastado — 2026-10-30
+## Estado contrastado — 2026-10-30 (adenda 2026-11-07)
 
-Las listas siguientes conservan el alcance original; una casilla histórica sin marcar no prueba ausencia de código ni valida por sí sola una entrega.
+Las listas siguientes conservan el alcance original y son **históricas**: sus casillas sin marcar no prueban ausencia de código ni su estado actual, y marcarlas exige evidencia propia de cada entrega. Las filas con fecha 2026-10-29/30 son lecturas e informes de esa fecha; no establecen el estado remoto actual de la base de datos ni de PowerSync.
 
 | Estado | Evidencia y límite |
 |---|---|
-| Confirmado | Migraciones 0001–0016 remotas, RLS en las ocho tablas de dominio, guard de lotes y permisos RPC: `validaciones/2026-10-30/`. |
+| Confirmado (histórico, 2026-10-30) | Migraciones 0001–0016 remotas, RLS en las ocho tablas de dominio, guard de lotes y permisos RPC: `validaciones/2026-10-30/`. |
 | Confirmado | Selectores SQLite activos, montos decimales y protocolo de aplicación/anulación idempotente implementados. |
 | Confirmado | Recorridos Android históricos, aislamiento y conflictos: `validaciones/2026-10-29/`. No constituyen una prueba del APK con el rediseño posterior. |
-| Pendiente | #25: la anulación pendiente reactivó el SDK en Android y conservó el mismo lote en la secuencia A→B→A; resta validar simultaneidad en dos dispositivos y el arranque normal del APK final. #21: replay remoto del outbox migrado tras cierre forzado Android confirmado con un recibo; resta iOS. |
+| Pendiente | #25: la anulación pendiente reactivó el SDK en Android y conservó el mismo lote en la secuencia A→B→A; resta validar simultaneidad en dos dispositivos y el arranque normal del APK final (la adenda 2026-11-07 de abajo prevalece sobre esta fila para el arranque: el usuario reporta que un APK abre, con build y commit sin identificar). #21: replay remoto del outbox migrado tras cierre forzado Android confirmado con un recibo; resta demostrar la migración desde la apertura normal de una base legacy. iOS queda excluido expresamente de #21 por decisión del usuario (no verificado, no pendiente). |
 | Confirmado | #24: cliente anterior rechazado por guard (23514, cero filas), replay HTTP tras respuesta perdida con una sola fila y un recibo por lote; Cloud coincide por SHA-256 con `powersync/sync-config.yaml`. `supabase/sync_rules.yaml` sigue siendo configuración legacy local. |
 | Propuesto | Reducir publicación Postgres a tablas de dominio; requiere migración revisada y autorización de despliegue. Merge por campo/LWW no están implementados. |
 
 Los cambios compartidos se entregan en PR pequeño para revisión de ambos tracks; no se ha enviado un aviso externo a lmilo en esta ejecución.
+
+**Adenda 2026-11-07** (fuentes: `AGENT_BOARD.md` y `qa/2026-11-07-baseline-acceptance.md`, esta última copia local sin seguimiento de Git al momento del ajuste; ajuste solo documental):
+
+| Estado | Evidencia y límite |
+|---|---|
+| Confirmado | Sobre `ca7474d`, QA verificó 54 pruebas dirigidas (`src/lib/sync` y `src/lib/db/qaSyncRecovery.test.ts`), tipos y lint. No es la suite completa ni equivale a las 197 de la rama QA antigua `feature/qa-tests`, que es otro árbol. Son pruebas con dobles de JS: no cubren PostgreSQL/RLS ni red nativa. |
+| Confirmado (declaración del usuario) | El APK instalado abre conectado a `npx expo start`. Build, dispositivo y commit no están identificados (Desconocido), y no hay prueba nativa propia posterior: este ajuste no valida producto. El ANR registrado el 2026-10-31 queda como histórico, no como bloqueo vigente reportado. |
+| Pendiente | #25, #21, #24 y #6 siguen abiertos. #18 sigue pendiente de revisión compartida: no consta revisión de lmilo. |
 
 ## Cómo usar este plan
 
@@ -129,6 +137,8 @@ No se rehace. El plan parte de aquí:
 
 ## Track A — lmilo · Núcleo de movimiento
 
+> **Checklist histórico.** Las casillas de este track conservan el alcance original; su estado actual no se infiere de ellas ni se ha contrastado aquí con revisión de lmilo.
+
 > **Resumen.** Cuentas con saldo inicial, movimientos (ingreso/egreso/transferencia), categorías editables y el dashboard de 4 KPIs. Consume `DeudasSelectors` por la interfaz; el provider ya registra el adaptador SQLite, con noop solo sin espacio activo. No depende de la infra remota: desarrolla contra Supabase local.
 
 **Tablas:** `cuenta`, `categoria`, `movimiento`.
@@ -158,6 +168,8 @@ No se rehace. El plan parte de aquí:
 ---
 
 ## Track B — edav · Identidad, deudas e INFRAESTRUCTURA
+
+> **Checklist histórico.** Las casillas de este track conservan el alcance original; ver la tabla de estado contrastado y `qa/2026-11-07-issue18-docs.md` para el contraste con fuentes locales.
 
 > **Resumen.** PRIMERO la infra (pone el spine LIVE): proyecto Supabase, Auth email, migraciones aplicadas, PowerSync + conector, keys en `.env`. Luego onboarding/perfil, deudas bidireccionales con abonos, e implementación de `DeudasSelectors`. Mientras la infra no esté lista, lmilo no se bloquea (usa Supabase local).
 
@@ -245,7 +257,7 @@ Toda feature está "hecha" cuando, además de sus *Hecho cuando* específicos:
 
 **Abiertas (no bloquean el arranque):**
 - 🛑 **Spike de sync per-field vs LWW** — confirmar estrategia con 2 dispositivos antes de congelar el esquema PowerSync. Pendiente: edav.
-- 🛑 **Modelo de amenaza SQLCipher** — implementadas llave aleatoria por usuario y persistencia en SecureStore; pendiente cerrar evidencia de replay migrado (#21), sin borrar fuentes legacy.
+- 🛑 **Modelo de amenaza SQLCipher** — implementadas llave aleatoria por usuario y persistencia en SecureStore; el replay del outbox migrado tras cierre forzado Android consta con un recibo; resta demostrar la migración desde la apertura normal de una base legacy (#21), sin borrar fuentes legacy. iOS excluido por decisión del usuario.
 
 ## Riesgos
 
@@ -256,8 +268,8 @@ Toda feature está "hecha" cuando, además de sus *Hecho cuando* específicos:
 
 ## Referencias
 
-- `docs/DECISIONES-EDAV.md` — decisiones de la reunión (canónicas).
-- `vaulto/ARQUITECTURA.md` — contrato técnico del esquema (a alinear en B.0.7).
-- `vaulto/docs/decisiones/0001-repo-mono.md` — por qué monorepo.
-- `vaulto/supabase/README.md`, `supabase/policies/README.md` — convenciones de migraciones y RLS.
-- `INFRA-SETUP.md` — checklist de infra para edav.
+- `docs/DECISIONES-EDAV.md` — decisiones de la reunión (canónicas). *No existe en este checkout; la referencia se conserva sin verificar.*
+- [`ARQUITECTURA.md`](../ARQUITECTURA.md) — contrato técnico del esquema (a alinear en B.0.7).
+- [`docs/decisiones/0001-repo-mono.md`](decisiones/0001-repo-mono.md) — por qué monorepo.
+- [`supabase/README.md`](../supabase/README.md), [`supabase/policies/README.md`](../supabase/policies/README.md) — convenciones de migraciones y RLS.
+- [`docs/INFRA-SETUP.md`](INFRA-SETUP.md) — checklist de infra para edav.

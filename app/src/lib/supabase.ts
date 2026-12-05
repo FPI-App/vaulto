@@ -29,3 +29,17 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: false,
   },
 });
+
+// Cliente sin persistencia ni refresco para verificar enlaces OTP (token_hash) antes de
+// aceptar la sesión en el cliente principal. No toca el almacenamiento de la sesión real.
+export function createIsolatedAuthClient() {
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      storageKey: 'vaulto-isolated-auth',
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+      flowType: 'pkce',
+    },
+  })
+}

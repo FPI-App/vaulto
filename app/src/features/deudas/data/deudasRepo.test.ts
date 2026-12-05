@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { testDatabase } from '@/test/sqlite'
-import { actualizarDeuda, crearDeuda, registrarAbono, type DatosDeuda } from './deudasRepo'
+import { actualizarDeuda, crearDeuda, eliminarDeuda, registrarAbono, type DatosDeuda } from './deudasRepo'
 
 let fixture: ReturnType<typeof testDatabase>
 const datos: DatosDeuda = { direccion: 'yo_debo', contraparte: 'Ana', monto_inicial: '100.00', fecha_limite: null, prioridad: 0, nota: null }
@@ -60,5 +60,17 @@ describe('Deudas y abonos en SQLite', () => {
     await expect(crearDeuda(fixture.db, 'espacio', { ...datos, prioridad: 1.5 })).rejects.toThrow()
     await expect(crearDeuda(fixture.db, 'espacio', { ...datos, fecha_limite: '2026-02-30' })).rejects.toThrow()
     expect(await fixture.queries.getOptional('SELECT count(*) cantidad FROM deuda')).toEqual({ cantidad: 0 })
+  })
+  it('eliminarDeuda es borrado lógico, respeta el espacio y bloquea nuevos abonos', async () => {
+    const id = await crearDeuda(fixture.db, 'propio', datos)
+    await registrarAbono(fixture.db, 'propio', id, '10')
+    await eliminarDeuda(fixture.db, 'ajeno', id)
+    expect(await fixture.queries.getOptional('SELECT deleted_at FROM deuda WHERE id = ?', [id])).toEqual({ deleted_at: null })
+    await eliminarDeuda(fixture.db, 'propio', id)
+    const fila = await fixture.queries.getOptional<{ deleted_at: string | null }>('SELECT deleted_at FROM deuda WHERE id = ?', [id])
+    expect(fila?.deleted_at).toBeTruthy()
+    expect(await fixture.queries.getOptional('SELECT count(*) cantidad FROM pago')).toEqual({ cantidad: 1 })
+    await expect(registrarAbono(fixture.db, 'propio', id, '5')).rejects.toThrow('ya no existe')
+    await expect(actualizarDeuda(fixture.db, 'propio', id, datos)).rejects.toThrow('ya no existe')
   })
 })

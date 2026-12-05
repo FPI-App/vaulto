@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-10-31T05:55:44.091Z",
+  "stage": "after-fixture21-process-restart",
+  "summary": [
+    "ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)",
+    "  ANR time: Oct 31, 2026 5:02:22 AM",
+    "  Reason: Input dispatching timed out (b7d2001 com.vaulto.app/com.vaulto.app.MainActivity is not responding. Waited 5013ms for FocusEvent(hasFocus=false)).",
+    "  * Task{b960175 #15 type=standard A=10215:com.vaulto.app U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=3}",
+    "    mLastPausedActivity: ActivityRecord{54128494 u0 com.vaulto.app/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity t15 f}}",
+    "    topPausingActivity=ActivityRecord{54128494 u0 com.vaulto.app/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity t15 f}}",
+    "      packageName=com.vaulto.app processName=com.vaulto.app",
+    "      launchedFromUid=10215 launchedFromPackage=com.vaulto.app launchedFromFeature=null userId=0",
+    "      app=ProcessRecord{1114a57 11034:com.vaulto.app/u0a215}",
+    "      Intent { flg=0x10018000 xflg=0x4 cmp=com.vaulto.app/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity }",
+    "      rootOfTask=false task=Task{b960175 #15 type=standard A=10215:com.vaulto.app}",
+    "      taskAffinity=10215:com.vaulto.app",
+    "      mActivityComponent=com.vaulto.app/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity",
+    "      baseDir=/data/app/~~wbO3y27_Jc1KUGqukq7sPw==/com.vaulto.app-C_xg0Nkfm9PkEut8Y_Y73w==/base.apk",
+    "      dataDir=/data/user/0/com.vaulto.app",
+    "      windows=[Window{6be0396 u0 Splash Screen com.vaulto.app}]",
+    "      startingWindow=Window{6be0396 u0 Splash Screen com.vaulto.app} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@35d51cd startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "    mIntent=Intent { flg=0x10018000 xflg=0x4 cmp=com.vaulto.app/expo.modules.devlauncher.launcher.errors.DevLauncherErrorActivity }",
+    "  packageName=com.vaulto.app processName=com.vaulto.app",
+    "  launchedFromUid=10215 launchedFromPackage=com.vaulto.app launchedFromFeature=null userId=0",
+    "  app=ProcessRecord{1114a57 11034:com.vaulto.app/u0a215}",
+    "  Intent { act=android.intent.action.VIEW dat=exp+vaulto://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082 flg=0x10018000 xflg=0x4 cmp=com.vaulto.app/.MainActivity }",
+    "  rootOfTask=true task=Task{b960175 #15 type=standard A=10215:com.vaulto.app}",
+    "  taskAffinity=10215:com.vaulto.app",
+    "  mActivityComponent=com.vaulto.app/.MainActivity"
+  ]
+}

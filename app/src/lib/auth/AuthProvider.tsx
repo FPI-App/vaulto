@@ -1,9 +1,28 @@
 import { Session } from '@supabase/supabase-js';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '../supabase';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { createIsolatedAuthClient, supabase } from '../supabase';
 import * as Linking from 'expo-linking';
 import * as Crypto from 'expo-crypto';
 import { parseAuthCallback } from './parseAuthCallback';
+import { handleAuthCallback } from './handleAuthCallback';
+import { createPendingAuthFlows, type PendingAuthStorage } from './pendingAuthFlows';
+
+// SecureStore no existe en web (ahí no hay callbacks nativos); se usa memoria de la sesión.
+const memoryPendingStorage = new Map<string, string>();
+const pendingAuthStorage: PendingAuthStorage = Platform.OS === 'web'
+  ? {
+      getItem: async (key) => memoryPendingStorage.get(key) ?? null,
+      setItem: async (key, value) => { memoryPendingStorage.set(key, value); },
+      removeItem: async (key) => { memoryPendingStorage.delete(key); },
+    }
+  : {
+      getItem: (key) => SecureStore.getItemAsync(key),
+      setItem: (key, value) => SecureStore.setItemAsync(key, value),
+      removeItem: (key) => SecureStore.deleteItemAsync(key),
+    };
+const pendingAuthFlows = createPendingAuthFlows(pendingAuthStorage);
 
 interface AuthContextType {
   session: Session | null;
@@ -59,34 +78,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
 
-        try {
-          if (callback.type === 'code') {
-            const { error } = await supabase.auth.exchangeCodeForSession(callback.code);
-            if (error) throw error;
-            if (callback.isRecovery) setIsRecoveringPassword(true);
-          } else if (callback.type === 'otp') {
-            const { error } = await supabase.auth.verifyOtp({
-              token_hash: callback.tokenHash,
-              type: callback.otpType,
-            });
-            if (error) throw error;
-            if (callback.otpType === 'recovery') setIsRecoveringPassword(true);
-          } else {
-            const { error } = await supabase.auth.setSession({
-              access_token: callback.accessToken,
-              refresh_token: callback.refreshToken,
-            });
-            if (error) throw error;
-            if (callback.isRecovery) setIsRecoveringPassword(true);
-          }
-
+        const outcome = await handleAuthCallback(callback, {
+          client: supabase,
+          createIsolatedClient: createIsolatedAuthClient,
+          pending: pendingAuthFlows,
+        });
+        if (outcome.status === 'ok') {
+          if (outcome.isRecovery) setIsRecoveringPassword(true);
           lastHandledCallbackHash.current = fingerprint;
           setAuthCallbackError(null);
           setAuthCallbackSucceeded(true);
-        } catch {
-          setAuthCallbackSucceeded(false);
-          setAuthCallbackError('No pudimos confirmar el correo. Solicita un enlace nuevo e inténtalo otra vez.');
+          return;
         }
+
+        setAuthCallbackSucceeded(false);
+        setAuthCallbackError(
+          outcome.reason === 'unsolicited' || outcome.reason === 'mismatch'
+            ? 'Este enlace no corresponde a una solicitud hecha desde este dispositivo. Solicita uno nuevo desde Vaulto.'
+            : 'No pudimos confirmar el correo. Solicita un enlace nuevo e inténtalo otra vez.',
+        );
       });
       authCallbackQueue.current = operation.then(() => undefined, () => undefined);
       return operation;
@@ -133,6 +143,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setAuthCallbackSucceeded(false);
       setIsRecoveringPassword(false);
       const redirectUrl = Linking.createURL('auth/callback');
+      await pendingAuthFlows.register(email, 'signup');
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -140,15 +151,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           emailRedirectTo: redirectUrl,
         }
       });
-      if (error) throw error;
+      if (error) {
+        await pendingAuthFlows.discard(email, 'signup');
+        throw error;
+      }
     },
     resetPassword: async (email) => {
       setAuthCallbackError(null);
       setAuthCallbackSucceeded(false);
       setIsRecoveringPassword(false);
       const redirectUrl = Linking.createURL('auth/callback');
+      await pendingAuthFlows.register(email, 'recovery');
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
-      if (error) throw error;
+      if (error) {
+        await pendingAuthFlows.discard(email, 'recovery');
+        throw error;
+      }
     },
     completePasswordRecovery: async (password) => {
       const { error } = await supabase.auth.updateUser({ password });
