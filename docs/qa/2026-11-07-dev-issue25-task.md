@@ -1,0 +1,17 @@
+# DEV Claude — continuación #25
+
+PROHIBIDO BORRAR ARCHIVOS O CARPETAS, INCLUIDOS TUS TEMPORALES (REMOVE-ITEM, RM, DEL, ERASE, RD, RMDIR O EQUIVALENTES). PROHIBIDO IMPRIMIR SECRETOS. ENMASCARA PASSWORD, TOKEN, COOKIE, AUTHORIZATION Y CADENAS DE CONEXIÓN EN LOGS Y REPORTES.
+
+Trabaja como DEV Claude para FPI-App/vaulto. El usuario autorizó continuar el MVP en orden y delegar DEV a Claude y QA a Antigravity. El usuario confirma que su build abre con npx expo start; no tratar el ANR histórico como bloqueo vigente ni afirmar una nueva prueba propia.
+
+Lee AGENTS.md, README.md, docs/PLAN-MVP1.md, manifiestos/lockfile y la sección 2026-11-07 de AGENT_BOARD.md. Base del orquestador y PR #37: 8702e8f157c2ab207912fabec8c5cc7b371e8312, rama orchestration/issue-26. Registra el HEAD real antes de editar. Conserva todos los cambios locales preexistentes de AGENT_BOARD.md, app/package.json, pnpm-lock.yaml, app.json y docs/validaciones. No hagas checkout, stash ni integración de ramas por tu cuenta.
+
+Objetivo: completar lo verificable de Issue #25, especialmente el reintento tardío al reconectar, anulación pendiente al cambiar de cuenta y pérdida de respuesta. Consulta el issue y comentarios actuales si puedes; si falla el acceso, usa los informes locales y declara el límite. Lee app/src/lib/sync/SupabaseConnector.ts y sus pruebas, reactivación de subida, app/src/features/deudas y los harness existentes antes de añadir nada. Distingue casos ya cubiertos de brechas reales; no dupliques pruebas.
+
+Propiedad: puedes editar solamente implementación/pruebas de recuperación de #25 en app/src/lib/sync y app/src/features/deudas, y un informe nuevo docs/qa/2026-11-07-issue25-dev.md. NO editar db.ts, LegacyDatabaseMigration, sus pruebas ni lógica de apertura/migración: #21 tiene otro dispatch pendiente ctx_b13e41d9f2a0 en DEV-Claude-Features. No tocar Track A, contrato selectors.ts, manifests, lockfile, migraciones, ni documentos de otros issues. Los cambios compartidos se preparan como diff pequeño para revisión posterior; no afirmar coordinación con lmilo.
+
+Primero reproduce una brecha con prueba significativa. Si hay fallo local demostrable, implementa corrección mínima y prueba de regresión. Si depende del móvil, entrega instrumentación/recorrido accionable o diagnóstico sin presentar mocks como E2E. No inventes el build que usa el usuario. Coordina con QA vía el coordinador; no ejecutes dispositivos en paralelo.
+
+DB remotas solo lectura: no ejecutar RPC mutantes ni pruebas que creen datos remotos; no reutilizar sesiones ni cuentas reales. No instalar/desinstalar APK, borrar datos, reiniciar servidores del usuario, ejecutar EAS ni modificar dispositivos sin asignación concreta posterior. Usa Context7 para decisiones sobre APIs de librerías; no se requiere para lógica de negocio.
+
+Entrega diff y comandos/resultados pertinentes: pruebas dirigidas, typecheck y lint si corresponden. Capturar una prueba negativa de diagnóstico es parte del entregable, no ocultarla. Se permite commit local exclusivamente de tus archivos propios, con mensaje en español, sin incluir cambios ajenos. No push, PR, merge, cierre de issues, contacto externo ni subdelegación. Informe con Confirmado/Supuesto/Desconocido/Propuesto, SHA, archivos, evidencia y pendientes nativos. Envía worker_done al terminar según el preámbulo de Orca; si hay decisión imprescindible, pregunta al coordinador y termina el turno.
