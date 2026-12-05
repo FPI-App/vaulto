@@ -1,5 +1,5 @@
 ---
-estado: activo
+estado: histórico
 owner: edav
 creado: 2026-06-26
 actualizado: 2026-11-07
@@ -8,6 +8,8 @@ implementa: edav + lmilo
 ---
 
 # Vaulto — MVP1
+
+> **Documento histórico (2026-12-05).** La separación por tracks, la propiedad por persona y la lista «Fuera de alcance» ya no rigen; el trabajo continúa por fases en [`ROADMAP.md`](ROADMAP.md). El **modelo de datos canónico** y la **definición de hecho** siguen vigentes.
 
 > **Resumen.** Construir el núcleo entregable de Vaulto: registrar movimientos (ingreso/egreso/transferencia) y deudas bidireccionales, verlos unificados en un dashboard de 4 KPIs, todo offline-first. El trabajo se reparte en **dos tracks independientes** que no comparten archivos ni se esperan mutuamente. **lmilo** construye el núcleo de movimiento (cuentas, movimientos, categorías, dashboard). **edav** construye identidad + deudas y es dueño de la INFRAESTRUCTURA (Supabase + PowerSync + keys), que es su primer workstream para poner el spine LIVE. La única costura entre ambos es la interfaz `DeudasSelectors` en `packages/shared`.
 

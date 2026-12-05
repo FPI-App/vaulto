@@ -6,6 +6,8 @@ Documentación técnica que vive **junto al código** de Vaulto: decisiones de a
 
 ## Contenido
 
+- `ROADMAP.md` — fases de trabajo vigentes (milestones y decisiones de rumbo).
+- `PLAN-MVP1.md` — plan original del MVP1 (histórico; el modelo de datos canónico sigue vigente).
 - `decisiones/` — Architecture Decision Records (ADRs). Una decisión, un archivo, numerado.
   - `0001-repo-mono.md` — por qué Vaulto es un solo repositorio.
 
