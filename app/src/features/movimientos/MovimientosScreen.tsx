@@ -9,7 +9,6 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import {
   formatCOP,
   rangoDeMes,
-  resumenMovimientos,
   signoMovimiento,
   type TipoMovimiento,
 } from '@vaulto/shared'
@@ -29,7 +28,7 @@ import { useCuentas } from '@/features/cuentas/data/useCuentas'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
 
-import { useMovimientos, type MovimientoListado } from './data/useMovimientos'
+import { useMovimientos, useResumenMovimientos, type MovimientoListado } from './data/useMovimientos'
 import { claveDia, etiquetaDia, parseFecha } from './fechas'
 
 type Periodo = 'mes' | 'mes_anterior' | 'todo'
@@ -61,14 +60,15 @@ export function MovimientosScreen() {
 
   const cuentaFiltro = cuentaId === TODAS ? null : cuentaId
   const categoriaFiltro = tipoConCategoria && categoriaId !== TODAS ? categoriaId : null
-  const { movimientos, cargando } = useMovimientos(espacioId, {
+  const filtros = {
     tipo: tipo === 'todos' ? null : tipo,
     cuentaId: cuentaFiltro,
     categoriaId: categoriaFiltro,
     ...rango,
-  })
-
-  const resumen = useMemo(() => resumenMovimientos(movimientos, cuentaFiltro), [movimientos, cuentaFiltro])
+  }
+  const { movimientos, cargando } = useMovimientos(espacioId, filtros)
+  // Totales por agregado SQL: no dependen del tope de filas de la lista.
+  const resumen = useResumenMovimientos(espacioId, filtros)
   const secciones = useMemo(() => agruparPorDia(movimientos), [movimientos])
 
   const hayFiltros = periodo !== 'todo' || tipo !== 'todos' || cuentaFiltro !== null || categoriaFiltro !== null

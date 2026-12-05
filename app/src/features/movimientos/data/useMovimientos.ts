@@ -3,6 +3,8 @@
 import { useQuery } from '@powersync/react-native'
 import type { TipoMovimiento } from '@vaulto/shared'
 
+import { parametrosResumen, resumirAgregados, SQL_RESUMEN_MOVIMIENTOS, type FilaAgregada, type ResumenMovimientos } from './resumenMovimientos'
+
 /** Fila de la lista con los nombres ya resueltos (cuentas/categoría pueden estar borradas). */
 export interface MovimientoListado {
   id: string
@@ -71,6 +73,12 @@ export function useMovimientos(
     ],
   )
   return { movimientos: data.filter((row) => row.espacio_id === espacioId), cargando: isLoading }
+}
+
+/** Totales del filtro completo (SQL), independientes del LIMIT de la lista. */
+export function useResumenMovimientos(espacioId: string | null, f: FiltrosMovimientos): ResumenMovimientos {
+  const { data } = useQuery<FilaAgregada>(SQL_RESUMEN_MOVIMIENTOS, parametrosResumen(espacioId, f))
+  return resumirAgregados(data, f.cuentaId)
 }
 
 export interface MovimientoRow {
