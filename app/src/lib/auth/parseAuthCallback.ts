@@ -1,7 +1,6 @@
 export type AuthCallback =
   | { type: 'code'; code: string; isRecovery: boolean }
   | { type: 'otp'; tokenHash: string; otpType: 'email' | 'recovery' }
-  | { type: 'session'; accessToken: string; refreshToken: string; isRecovery: boolean }
   | { type: 'error' }
 
 export function parseAuthCallback(url: string): AuthCallback | null {
@@ -24,21 +23,22 @@ export function parseAuthCallback(url: string): AuthCallback | null {
 
   if (params.has('error_code') || params.has('error')) return { type: 'error' }
 
+  // Una sesión ya emitida (access_token/refresh_token) no está ligada a ninguna solicitud
+  // hecha desde este dispositivo: quien envíe el enlace elige la cuenta. Nunca se acepta.
+  if (params.has('access_token') || params.has('refresh_token')) return { type: 'error' }
+
   const code = params.get('code')
   const tokenHash = params.get('token_hash')
   const otpType = params.get('type')
+
+  // Credenciales ambiguas: ninguna combinación emitida por Auth lleva ambas.
+  if (code && tokenHash) return { type: 'error' }
+
   if (tokenHash && (otpType === 'email' || otpType === 'recovery')) {
     return { type: 'otp', tokenHash, otpType }
   }
 
-  const isRecovery = params.get('type') === 'recovery'
-  if (code) return { type: 'code', code, isRecovery }
-
-  const accessToken = params.get('access_token')
-  const refreshToken = params.get('refresh_token')
-  if (accessToken && refreshToken) {
-    return { type: 'session', accessToken, refreshToken, isRecovery }
-  }
+  if (code) return { type: 'code', code, isRecovery: otpType === 'recovery' }
 
   return { type: 'error' }
 }

@@ -11,13 +11,30 @@ describe('parseAuthCallback', () => {
     })
   })
 
-  it('acepta sesiones de confirmaciones ya emitidas en el fragmento', () => {
-    expect(parseAuthCallback('vaulto://auth/callback#access_token=access&refresh_token=refresh')).toEqual({
-      type: 'session',
-      accessToken: 'access',
-      refreshToken: 'refresh',
-      isRecovery: false,
-    })
+  it('rechaza tokens de sesión en el fragmento', () => {
+    expect(parseAuthCallback('vaulto://auth/callback#access_token=access&refresh_token=refresh')).toEqual({ type: 'error' })
+    expect(parseAuthCallback('vaulto://auth/callback#access_token=access&refresh_token=refresh&type=recovery')).toEqual({ type: 'error' })
+  })
+
+  it('rechaza tokens de sesión en la consulta y con cualquiera de los dos tokens', () => {
+    expect(parseAuthCallback('vaulto://auth/callback?access_token=access&refresh_token=refresh')).toEqual({ type: 'error' })
+    expect(parseAuthCallback('vaulto://auth/callback#access_token=access')).toEqual({ type: 'error' })
+    expect(parseAuthCallback('vaulto://auth/callback#refresh_token=refresh')).toEqual({ type: 'error' })
+    expect(parseAuthCallback('exp+vaulto://auth/callback#access_token=access&refresh_token=refresh')).toEqual({ type: 'error' })
+  })
+
+  it('no deja que tokens de sesión acompañen a un código o token_hash legítimo', () => {
+    expect(parseAuthCallback('vaulto://auth/callback?code=one-time-code#access_token=a&refresh_token=r')).toEqual({ type: 'error' })
+    expect(parseAuthCallback('vaulto://auth/callback?token_hash=h&type=email#access_token=a&refresh_token=r')).toEqual({ type: 'error' })
+  })
+
+  it('rechaza callbacks ambiguos con código y token_hash a la vez', () => {
+    expect(parseAuthCallback('vaulto://auth/callback?code=c&token_hash=h&type=email')).toEqual({ type: 'error' })
+    expect(parseAuthCallback('vaulto://auth/callback?code=c#token_hash=h&type=recovery')).toEqual({ type: 'error' })
+  })
+
+  it('rechaza un token_hash con tipo no admitido', () => {
+    expect(parseAuthCallback('vaulto://auth/callback?token_hash=h&type=magiclink')).toEqual({ type: 'error' })
   })
 
   it('admite el callback de desarrollo con esquema exp+vaulto', () => {
