@@ -10,9 +10,15 @@ import { StorageError } from '@/lib/db/storageErrors'
 import { databaseSessions } from '@/lib/sync/db'
 import { useTheme } from '@/theme'
 import { SyncUploadNotice } from './SyncUploadNotice'
+import { useReintentoSubida } from './useReintentoSubida'
 import { showAlert } from '@/lib/ui/alert'
 
 type StorageState = { database: PowerSyncDatabase; error?: never } | { error: string; database?: never }
+
+function ReintentoSubida({ db }: { db: PowerSyncDatabase }) {
+  useReintentoSubida(db)
+  return null
+}
 
 export function PowerSyncProvider({ children, userId }: { children: ReactNode; userId: string }) {
   const theme = useTheme()
@@ -43,6 +49,7 @@ export function PowerSyncProvider({ children, userId }: { children: ReactNode; u
     return (
       <PowerSyncContext.Provider value={state.database}>
         <View style={{ flex: 1 }}>
+          <ReintentoSubida db={state.database} />
           <SyncUploadNotice />
           <View style={{ flex: 1 }}>{children}</View>
         </View>
