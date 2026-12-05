@@ -60,7 +60,9 @@ describe('Reintento de la subida al reconectar (#25)', () => {
     expect(intentos).toBe(1)
     const vigia = vigilarReintentoSubida(adaptador())
     sync.up = true // vuelve la red; el stream reconecta tras su retryDelay
-    await vi.waitFor(() => expect(intentos).toBe(2), { timeout: RETRY_MS * 20 })
+    // El adaptador simulado siempre tiene CRUD pendiente: tras el reintento exitoso el SDK sigue drenando.
+    // Lo que se prueba es que hubo al menos un reintento sin acción del usuario.
+    await vi.waitFor(() => expect(intentos).toBeGreaterThanOrEqual(2), { timeout: RETRY_MS * 20 })
     vigia.detener()
   })
 
