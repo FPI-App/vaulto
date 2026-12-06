@@ -1,6 +1,6 @@
 # ADR 0002 — Lenguaje de diseño y marca de la Fase D
 
-**Estado:** Propuesta, pendiente de que edav elija una dirección de identidad en #58 · **Fecha:** 2026-12-06 · **Decisor:** edav
+**Estado:** Aceptada el 2026-12-06 (dirección C · Pulso). El prototipo sigue pendiente de aprobación en #65 · **Fecha:** 2026-12-06 · **Decisor:** edav
 
 ## Contexto
 
@@ -20,6 +20,25 @@ Las decisiones de rumbo se tomaron con edav el 2026-12-06 (ver ROADMAP). Este AD
 8. **Accesibilidad mínima obligatoria**: WCAG AA en todo par de texto y fondo, objetivos de 48 dp (44 como mínimo absoluto), etiquetas y roles, lectura correcta de montos y uso con fuente al 200 % (#70).
 9. **Fuente de verdad.** El manual vive en `docs/marca/` con una página visual. Los tokens del código derivan de él (#59, #60). Se retira la referencia a `.github/branding/BRAND.md`, que no existe.
 
+## Dirección elegida (2026-12-06)
+
+edav eligió **C · Pulso** ([comparación](../marca/direcciones/README.md)):
+- **Isotipo:** «V» asimétrica que sube más alto, con el destello ámbar en la punta.
+- **Wordmark:** `vaulto` en minúsculas, Space Grotesk 700.
+- **Tipografía:** Plus Jakarta Sans para el texto y Space Grotesk para las cifras, con dígitos tabulares.
+- **Color:** primario `#2A4BE0`.
+- **Formas:** radios de 10, 16, 22 y 30, botones en píldora y superficies planas con capas tonales.
+
+Riesgo a validar en #59 y #65: que la «V» no se lea como un ✓.
+
+**Énfasis pedido por edav:** el rediseño mejora a fondo la sensación de la app, desde lo micro:
+- Pantallas y estados de carga: splash animado, skeletons con brillo y transición del contenido sin saltos.
+- Transiciones entre pantallas: elemento compartido, gesto atrás con vista previa y modales tipo hoja.
+- Interacciones: feedback al presionar, deslizar para acciones, pull-to-refresh propio y Deshacer.
+- Microanimaciones: conteo de cifras, cambios de saldo, checks de éxito, estados vacíos con vida y transición de pestañas.
+
+Todo con springs de menos de 400 ms, hápticos acordes y respeto de «reducir movimiento». Es criterio de aceptación de #61, #64, #65 y #70.
+
 ## Alternativas descartadas
 
 - **Material 3 puro.** Es rápido, pero la app se vería genérica, y el color dinámico rompería el color financiero.
@@ -35,5 +54,5 @@ Las decisiones de rumbo se tomaron con edav el 2026-12-06 (ver ROADMAP). Este AD
 
 ## Pendiente para aceptar
 
-- [ ] edav elige la dirección de identidad en #58. Se registra aquí con fecha.
+- [x] edav elige la dirección de identidad en #58: C · Pulso, el 2026-12-06.
 - [ ] edav aprueba el prototipo en #65.
