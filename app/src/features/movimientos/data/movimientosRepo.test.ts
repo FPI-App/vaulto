@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { testDatabase } from '@/test/sqlite'
-import { crearMovimiento, actualizarMovimiento, eliminarMovimiento, type DatosMovimiento } from './movimientosRepo'
+import { crearMovimiento, actualizarMovimiento, eliminarMovimiento, restaurarMovimiento, type DatosMovimiento } from './movimientosRepo'
 
 let fixture: ReturnType<typeof testDatabase>
 const datos: DatosMovimiento = { tipo: 'ingreso', monto: '10.01', cuenta_id: 'cuenta', cuenta_destino_id: null, categoria_id: null, fecha: '2026-10-29T00:00:00Z', nota: null }
@@ -29,4 +29,20 @@ it('un movimiento ligado a pago continúa siendo de solo lectura', async () => {
   await fixture.db.execute('UPDATE movimiento SET pago_id = ? WHERE id = ?', ['pago', id])
   await expect(actualizarMovimiento(fixture.db, 'propio', id, datos)).rejects.toThrow()
   await expect(eliminarMovimiento(fixture.db, 'propio', id)).rejects.toThrow()
+})
+it('restaurarMovimiento deshace la eliminación sin tocar el resto de campos', async () => {
+  const id = await crearMovimiento(fixture.db, 'propio', datos)
+  await eliminarMovimiento(fixture.db, 'propio', id)
+  await restaurarMovimiento(fixture.db, 'propio', id)
+  expect(await fixture.queries.getOptional('SELECT monto, deleted_at FROM movimiento WHERE id = ?', [id])).toEqual({ monto: '10.01', deleted_at: null })
+  // Ya restaurado: no hay nada que restaurar.
+  await expect(restaurarMovimiento(fixture.db, 'propio', id)).rejects.toThrow('restaurar')
+})
+it('restaurarMovimiento respeta el espacio y los abonos de deuda', async () => {
+  const id = await crearMovimiento(fixture.db, 'ajeno', datos)
+  await eliminarMovimiento(fixture.db, 'ajeno', id)
+  await expect(restaurarMovimiento(fixture.db, 'propio', id)).rejects.toThrow('espacio')
+  const abono = await crearMovimiento(fixture.db, 'propio', datos)
+  await fixture.db.execute('UPDATE movimiento SET pago_id = ?, deleted_at = ? WHERE id = ?', ['pago', '2026-10-30T00:00:00Z', abono])
+  await expect(restaurarMovimiento(fixture.db, 'propio', abono)).rejects.toThrow()
 })

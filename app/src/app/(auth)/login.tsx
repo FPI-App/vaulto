@@ -7,6 +7,7 @@ import { Field } from '@/components/Field'
 import { AuthLayout, FormError } from '@/components/AuthLayout'
 import { Text } from '@/components/Text'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { mensajeError } from '@/lib/ui/mensajeError'
 import { useTheme } from '@/theme'
 
 export default function LoginScreen() {
@@ -24,7 +25,7 @@ export default function LoginScreen() {
       await signInWithPassword(email.trim(), password)
       // El guard del root layout redirige a (app) al detectar la sesión.
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos iniciar sesión.')
+      setError(mensajeError(e, { accion: 'iniciar sesión' }))
     } finally {
       setLoading(false)
     }

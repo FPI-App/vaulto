@@ -1,7 +1,8 @@
 // Root layout: monta los providers globales y el guard de rutas protegidas.
 // Orden de providers (de fuera hacia dentro):
 //   GestureHandlerRootView → SafeAreaProvider → ThemeProvider → AuthProvider →
-//   [SyncProviders cuando hay sesión] → Stack
+//   SnackbarProvider → [SyncProviders cuando hay sesión] → Stack
+//   (AlertHost y ConfirmacionHost: diálogos globales, hermanos del árbol)
 // PowerSync abre/cifra la SQLite local: solo se monta con sesión (no en login).
 import { useFonts } from 'expo-font'
 import { Stack, usePathname } from 'expo-router'
@@ -12,6 +13,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AppFrame } from '@/components/AppFrame'
+import { ConfirmacionHost } from '@/components/DialogoConfirmacion'
+import { SnackbarProvider } from '@/components/Snackbar'
 import { AuthProvider, useAuth } from '@/lib/auth/AuthProvider'
 import { DeudasSelectorsProvider } from '@/lib/deudas/DeudasSelectorsProvider'
 import { PowerSyncProvider } from '@/lib/powersync/PowerSyncProvider'
@@ -83,9 +86,12 @@ export default function RootLayout() {
           <ThemedStatusBar />
           <AppFrame>
             <AuthProvider>
-              <Navigation />
+              <SnackbarProvider>
+                <Navigation />
+              </SnackbarProvider>
             </AuthProvider>
             <AlertHost />
+            <ConfirmacionHost />
           </AppFrame>
         </ThemeProvider>
       </SafeAreaProvider>

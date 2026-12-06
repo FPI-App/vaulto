@@ -8,6 +8,7 @@ import { useTheme } from '@/theme'
 import { Button } from '@/components/Button'
 import { Field } from '@/components/Field'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { mensajeError } from '@/lib/ui/mensajeError'
 import { resolverConflictoUsername } from '@/features/perfil/perfilRepo'
 import { SyncRecoveryStore, esLoteAbono, type RecoveryRow, type SyncOperation } from '@/lib/sync/SyncRecoveryStore'
 import { showAlert } from '@/lib/ui/alert'
@@ -45,7 +46,7 @@ function UsernameConflictForm({ batchId, rejected, userId }: { batchId: string; 
         setSaving(true)
         setError(null)
         resolverConflictoUsername(db, userId, batchId, username)
-          .catch((e: unknown) => setError(e instanceof Error ? e.message : 'No se pudo guardar el nombre. Inténtalo de nuevo.'))
+          .catch((e: unknown) => setError(mensajeError(e, { accion: 'guardar el nombre' })))
           .finally(() => setSaving(false))
       }} />
     </View>

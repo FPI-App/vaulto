@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { sumarSaldos } from '@vaulto/shared/domain'
 
 import { testDatabase } from '@/test/sqlite'
-import { actualizarCuenta, archivarCuenta, crearCuenta, eliminarCuenta, type DatosCuenta } from './cuentasRepo'
+import { actualizarCuenta, archivarCuenta, crearCuenta, eliminarCuenta, restaurarCuenta, type DatosCuenta } from './cuentasRepo'
 import { cuentasConSaldo, SELECT_CUENTA, SELECT_CUENTAS_CON_SALDO, type CuentaSaldoRow } from './cuentasQueries'
 
 let fixture: ReturnType<typeof testDatabase>
@@ -137,5 +137,16 @@ describe('Cuentas sobre SQLite sin red', () => {
     await movimiento('transferencia', origen, 'transferencia', '30.03', destino)
     await eliminarCuenta(fixture.db, 'propio', origen)
     expect((await listar())[0]).toMatchObject({ id: destino, saldo: '30.03' })
+  })
+})
+
+describe('restaurarCuenta (Deshacer de eliminar)', () => {
+  it('devuelve la cuenta eliminada y respeta el espacio', async () => {
+    const id = await crearCuenta(fixture.db, 'propio', datos)
+    await eliminarCuenta(fixture.db, 'propio', id)
+    await expect(restaurarCuenta(fixture.db, 'ajeno', id)).rejects.toThrow('espacio')
+    await restaurarCuenta(fixture.db, 'propio', id)
+    expect(await fixture.queries.getOptional('SELECT deleted_at FROM cuenta WHERE id = ?', [id])).toEqual({ deleted_at: null })
+    await expect(restaurarCuenta(fixture.db, 'propio', id)).rejects.toThrow('restaurar')
   })
 })

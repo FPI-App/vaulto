@@ -1,9 +1,12 @@
 // Lista de movimientos con filtros (issue #10). Dueño: lmilo (Track A).
+import { usePowerSync } from '@powersync/react-native'
 import { useRouter } from 'expo-router'
 import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right'
+import Pencil from 'lucide-react-native/icons/pencil'
 import ReceiptText from 'lucide-react-native/icons/receipt-text'
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal'
 import Tags from 'lucide-react-native/icons/tags'
+import Trash from 'lucide-react-native/icons/trash'
 import { useMemo, useState } from 'react'
 import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import {
@@ -19,17 +22,23 @@ import { CategoriaIcon } from '@/components/CategoriaIcon'
 import { Card } from '@/components/Card'
 import { Chips } from '@/components/Chips'
 import { EmptyState } from '@/components/EmptyState'
+import { FilaDeslizable } from '@/components/FilaDeslizable'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
 import { FilaAnimada } from '@/components/motion/Entrada'
 import { CargandoLista } from '@/components/motion/Skeleton'
 import { Screen } from '@/components/Screen'
+import { useSnackbar } from '@/components/Snackbar'
 import { Text } from '@/components/Text'
 import { useCategorias } from '@/features/categorias/data/useCategorias'
 import { useCuentas } from '@/features/cuentas/data/useCuentas'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
+import { haptics } from '@/lib/haptics'
+import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 import { component, layout, useTheme } from '@/theme'
 
+import { eliminarMovimiento, restaurarMovimiento } from './data/movimientosRepo'
 import { useMovimientos, useResumenMovimientos, type MovimientoListado } from './data/useMovimientos'
 import { claveDia, etiquetaDia, parseFecha } from './fechas'
 
@@ -42,6 +51,8 @@ export function MovimientosScreen() {
   const router = useRouter()
   const { espacioId } = useEspacioActual()
   const { cuentas } = useCuentas(espacioId)
+  const db = usePowerSync()
+  const { mostrar } = useSnackbar()
 
   const [periodo, setPeriodo] = useState<Periodo>('mes')
   const [tipo, setTipo] = useState<FiltroTipo>('todos')
@@ -72,6 +83,31 @@ export function MovimientosScreen() {
   // Totales por agregado SQL: no dependen del tope de filas de la lista.
   const resumen = useResumenMovimientos(espacioId, filtros)
   const secciones = useMemo(() => agruparPorDia(movimientos), [movimientos])
+
+  // Eliminar desde la lista: sin confirmación previa porque Deshacer es real
+  // (borrado lógico + restaurarMovimiento).
+  function eliminar(m: MovimientoListado) {
+    if (!espacioId) return
+    eliminarMovimiento(db, espacioId, m.id)
+      .then(() => {
+        haptics.deshacer()
+        mostrar({
+          mensaje: 'Movimiento eliminado',
+          accion: {
+            etiqueta: 'Deshacer',
+            alPresionar: () => {
+              restaurarMovimiento(db, espacioId, m.id).catch((e) =>
+                showAlert('No se pudo deshacer', mensajeError(e, { accion: 'restaurar el movimiento' })),
+              )
+            },
+          },
+        })
+      })
+      .catch((e) => {
+        haptics.error()
+        showAlert('No se pudo eliminar', mensajeError(e, { accion: 'eliminar el movimiento' }))
+      })
+  }
 
   const hayFiltros = periodo !== 'todo' || tipo !== 'todos' || cuentaFiltro !== null || categoriaFiltro !== null
 
@@ -187,12 +223,22 @@ export function MovimientosScreen() {
                 // Las filas se acomodan con spring al dar de alta o baja; solo las de las dos primeras
                 // secciones entran con fundido, para no animar lo que aparece al desplazarse.
                 <FilaAnimada key={m.id} indice={i} entrar={indiceSeccion < 2}>
-                  <FilaMovimiento
-                    mov={m}
-                    cuentaFiltro={cuentaFiltro}
-                    divider={i < seccion.data.length - 1}
-                    onPress={() => router.push(`/movimientos/${m.id}`)}
-                  />
+                  {/* Los abonos de deuda (pago_id) son de solo lectura: no se deslizan. */}
+                  <FilaDeslizable
+                    alDeslizarIzquierda={m.pago_id ? undefined : { etiqueta: 'Eliminar', icono: Trash, alEjecutar: () => eliminar(m) }}
+                    alDeslizarDerecha={
+                      m.pago_id
+                        ? undefined
+                        : { etiqueta: 'Editar', icono: Pencil, tono: 'marca', alEjecutar: () => router.push(`/movimientos/${m.id}`) }
+                    }
+                  >
+                    <FilaMovimiento
+                      mov={m}
+                      cuentaFiltro={cuentaFiltro}
+                      divider={i < seccion.data.length - 1}
+                      onPress={() => router.push(`/movimientos/${m.id}`)}
+                    />
+                  </FilaDeslizable>
                 </FilaAnimada>
               ))}
             </Card>

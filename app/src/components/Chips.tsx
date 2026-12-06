@@ -45,7 +45,7 @@ export function Chips<T extends string>({
               if (!activo) haptics.seleccion()
               onChange(opt.value)
             }}
-            // Nativo: 36 px visibles + 4 px de hitSlop = 44. En web hitSlop no existe: 44 reales.
+            // Nativo: 40 dp visibles + 4 dp de hitSlop por lado = 48. En web hitSlop no existe: 48 reales.
             hitSlop={{ top: 4, bottom: 4 }}
             style={[
               styles.chip,
