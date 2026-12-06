@@ -76,7 +76,7 @@ export default function EditarCuentaScreen() {
       {!cuenta ? (
         <View style={styles.center}>
           {cargando ? (
-            <ActivityIndicator color={theme.colors.brand[600]} />
+            <ActivityIndicator color={theme.colors.primary} />
           ) : (
             <Text tone="muted" style={{ textAlign: 'center' }}>
               {error ? 'No se pudo cargar la cuenta. Inténtalo de nuevo.' : 'Cuenta no encontrada en este espacio.'}

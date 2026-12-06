@@ -30,7 +30,7 @@ export function Chips<T extends string>({
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityLabel={accessibilityLabel}
-      contentContainerStyle={styles.row}
+      contentContainerStyle={[styles.row, { gap: theme.component.chip.gap }]}
       keyboardShouldPersistTaps="handled"
     >
       {options.map((opt) => {
@@ -46,7 +46,8 @@ export function Chips<T extends string>({
             style={[
               styles.chip,
               {
-                minHeight: Platform.OS === 'web' ? 44 : 36,
+                minHeight: Platform.OS === 'web' ? theme.component.chip.minHeightWeb : theme.component.chip.minHeight,
+                paddingHorizontal: theme.component.chip.paddingX,
                 borderRadius: theme.radius.full,
                 borderColor: activo ? 'transparent' : theme.colors.border,
                 backgroundColor: activo ? theme.colors.brandSoft : 'transparent',
@@ -69,6 +70,6 @@ export function Chips<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8, paddingVertical: 4 },
-  chip: { borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
+  row: { paddingVertical: 4 },
+  chip: { borderWidth: 1, justifyContent: 'center' },
 })

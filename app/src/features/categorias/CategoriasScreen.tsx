@@ -19,7 +19,7 @@ import { Screen } from '@/components/Screen'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
-import { useTheme } from '@/theme'
+import { component, useTheme } from '@/theme'
 
 import { sembrarCategoriasPorDefecto } from './data/categoriasRepo'
 import { useCategorias, useSembrarCategoriasAlSincronizar } from './data/useCategorias'
@@ -100,5 +100,5 @@ export function CategoriasScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
-  vacio: { minHeight: 360, flexDirection: 'row' },
+  vacio: { minHeight: component.vacio.minHeight, flexDirection: 'row' },
 })

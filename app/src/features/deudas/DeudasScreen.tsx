@@ -14,7 +14,7 @@ import { Card } from '@/components/Card'
 import { EmptyState } from '@/components/EmptyState'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
-import { Screen, TAB_BAR_CLEARANCE } from '@/components/Screen'
+import { Screen } from '@/components/Screen'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
 import { useTheme } from '@/theme'
@@ -65,7 +65,7 @@ export function DeudasScreen() {
         data={deudas}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: theme.space.lg, paddingBottom: TAB_BAR_CLEARANCE, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: theme.space.lg, paddingBottom: theme.component.screen.tabBarClearance, flexGrow: 1 }}
         ListEmptyComponent={
           cargando ? (
             <ActivityIndicator accessibilityLabel="Cargando deudas" color={theme.colors.actionText} />

@@ -54,14 +54,13 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
         }}
         style={styles.tab}
       >
-        <Icon size={22} color={color} strokeWidth={focused ? 2.3 : 1.8} />
+        <Icon size={theme.component.tabBar.icon} color={color} strokeWidth={focused ? 2.3 : 1.8} />
         <Text
           variant="caption"
           numberOfLines={1}
           style={{
             color,
-            fontSize: 12,
-            marginTop: 3,
+            marginTop: theme.space.xs / 2 + 1,
             fontFamily: focused ? theme.typography.fonts.semibold : theme.typography.fonts.medium,
           }}
         >
@@ -77,8 +76,23 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
   }
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View accessibilityRole="tablist" style={[styles.bar, glass, theme.shadow.lg]}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, theme.space.md), paddingHorizontal: theme.component.tabBar.inset }]}
+    >
+      <View
+        accessibilityRole="tablist"
+        style={[
+          styles.bar,
+          glass,
+          {
+            height: theme.component.tabBar.height,
+            borderRadius: theme.radius.lg,
+            paddingHorizontal: theme.component.tabBar.padding,
+          },
+          theme.shadow.bar,
+        ]}
+      >
         {Platform.OS === 'web' ? (
           <View style={[StyleSheet.absoluteFill, { backdropFilter: 'blur(20px) saturate(160%)' } as object]} />
         ) : (
@@ -92,9 +106,18 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
             accessibilityLabel="Registrar movimiento"
             onPress={() => router.push('/movimientos/nuevo')}
             scaleTo={0.92}
-            style={[styles.fab, { backgroundColor: theme.colors.brand[600] }, theme.shadow.md]}
+            style={[
+              styles.fab,
+              {
+                width: theme.component.tabBar.fab,
+                height: theme.component.tabBar.fab,
+                borderRadius: theme.radius.full,
+                backgroundColor: theme.colors.primary,
+              },
+              theme.shadow.floating,
+            ]}
           >
-            <Plus size={26} color="#FFFFFF" strokeWidth={2.4} />
+            <Plus size={theme.component.tabBar.fabIcon} color={theme.colors.onPrimary} strokeWidth={2.4} />
           </PressableScale>
         </View>
         {TABS.slice(2).map(renderTab)}
@@ -104,16 +127,13 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 68,
-    borderRadius: 24,
     borderWidth: 1,
     overflow: 'hidden',
-    paddingHorizontal: 6,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' },
-  fab: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  fab: { alignItems: 'center', justifyContent: 'center' },
 })

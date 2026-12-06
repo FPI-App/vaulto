@@ -1,101 +1,46 @@
-// Tokens de diseño de Vaulto. Fuente de verdad: .github/branding/BRAND.md.
-// Regla de marca: el color comunica estado y dinero, no decora. Todo par
-// texto/fondo cumple WCAG AA. Glassmorfismo sutil, nunca protagonista.
+// Tokens de diseño de Vaulto v2, en tres capas:
+//   1. Primitivos (`primitivos.ts`): valores crudos de la paleta C · Pulso.
+//   2. Semánticos (este archivo): superficies, texto, acción, financiero, foco,
+//      resueltos por tema claro/oscuro.
+//   3. Componente (`component`): medidas por componente, sin números mágicos.
+// Fuente de verdad: docs/marca/ (manual de marca, #59) y
+// docs/decisiones/0002-diseno-fase-d.md. Regla de marca: el color comunica
+// estado y dinero, no decora. Todo par texto/fondo cumple WCAG AA; lo vigila
+// `contraste.test.ts`.
 
-/** Paleta de marca (azul tinta). */
-export const brand = {
-  100: '#DBEAFE',
-  500: '#3B82F6',
-  600: '#2563EB',
-  700: '#1D4ED8',
-  950: '#172554',
-} as const
+import {
+  acento,
+  blanco,
+  financieroClaro,
+  financieroOscuro,
+  fonts,
+  neutrosClaro,
+  neutrosOscuro,
+  primario,
+  radius,
+  space,
+} from './primitivos'
+
+export { fonts, radius, space }
+
+/** Escala tonal del primario (50–950). */
+export const brand = primario
 
 /** Ámbar luz. Acento muy escaso (destello en logo, hito de meta). */
-export const accent = {
-  500: '#F59E0B',
-} as const
+export const accent = acento
 
-/** Neutros (modo claro). */
-export const neutral = {
-  0: '#FFFFFF',
-  50: '#F7F8FA',
-  100: '#EEF1F5',
-  200: '#E2E6EC',
-  400: '#9AA3B2',
-  600: '#5B6573',
-  800: '#272D38',
-  900: '#171B22',
-} as const
-
-/** Superficies y texto del modo oscuro (azul-tinta, no negro puro). */
-export const darkPalette = {
-  bg: '#0B0F17',
-  surface: '#141A24',
-  surface2: '#1C2430',
-  border: '#2A3340',
-  text: '#E7EBF1',
-  textMuted: '#9BA6B5',
-} as const
+export const financialLight = financieroClaro
+export const financialDark = financieroOscuro
 
 /**
- * Color semántico financiero. SIEMPRE acompañar de icono y/o signo (+/-),
- * nunca solo color (daltonismo). Deuda en violeta, NO rojo. Alertas en ámbar.
- */
-export const financialLight = {
-  income: '#15803D',
-  expense: '#DC2626',
-  debt: '#7C3AED',
-  warning: '#B45309',
-  success: '#0E7490',
-} as const
-
-export const financialDark = {
-  income: '#4ADE80',
-  expense: '#F87171',
-  debt: '#A78BFA',
-  warning: '#FBBF24',
-  success: '#22D3EE',
-} as const
-
-/**
- * Sobre superficies de marca (tarjeta de saldo, botón primario). El texto
- * secundario va al 92 % de blanco: 4,65:1 sobre brand/600 (AA).
+ * Sobre superficies de marca fijas (logo, halos). El texto secundario va al
+ * 92 % de blanco: AA sobre primario 600/700.
  */
 export const onBrand = {
-  text: '#FFFFFF',
+  text: blanco,
   textMuted: 'rgba(255,255,255,0.92)',
   halo: 'rgba(255,255,255,0.08)',
   haloAccent: 'rgba(245,158,11,0.10)',
-} as const
-
-/** Degradado de marca: lineal 135°, brand/600 → brand/700. */
-export const brandGradient = {
-  angle: 135,
-  from: brand[600],
-  to: brand[700],
-} as const
-
-/** Radios de esquina. */
-export const radius = {
-  xs: 8,
-  sm: 12,
-  md: 16,
-  lg: 24,
-  full: 999,
-} as const
-
-/** Escala de espaciado, base 4. */
-export const space = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  '2xl': 24,
-  '3xl': 32,
-  '4xl': 40,
-  '5xl': 48,
 } as const
 
 /** Padding lateral de pantalla y touch target mínimo (no negociable: 44×44). */
@@ -105,24 +50,17 @@ export const layout = {
 } as const
 
 /**
- * Tipografía. Familia única en MVP: Inter. Montos con tabular-nums y formato
- * COP (`$ 1.250.000`). Máx. 3 pesos por pantalla. Nada crítico < 12px.
+ * Tipografía. Texto en Plus Jakarta Sans; cifras y display en Space Grotesk.
+ * Montos con tabular-nums y formato COP (`$ 1.250.000`). Máx. 3 pesos por
+ * pantalla. Nada crítico < 12px.
  */
-// Una familia por peso: Android no sintetiza pesos de fuentes cargadas, así
-// que el peso va en el nombre de la familia y no en fontWeight.
-export const fonts = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-} as const
-
 export const typography = {
   fontFamily: fonts.regular,
   fonts,
   scale: {
-    display: { fontSize: 34, lineHeight: 40, fontFamily: fonts.bold, letterSpacing: -0.6 },
-    h1: { fontSize: 28, lineHeight: 34, fontFamily: fonts.semibold, letterSpacing: -0.4 },
+    hero: { fontSize: 38, lineHeight: 46, fontFamily: fonts.displayBold, letterSpacing: -0.8 },
+    display: { fontSize: 34, lineHeight: 40, fontFamily: fonts.displayBold, letterSpacing: -0.6 },
+    h1: { fontSize: 28, lineHeight: 34, fontFamily: fonts.bold, letterSpacing: -0.4 },
     h2: { fontSize: 22, lineHeight: 28, fontFamily: fonts.semibold, letterSpacing: -0.2 },
     h3: { fontSize: 18, lineHeight: 24, fontFamily: fonts.semibold },
     bodyLg: { fontSize: 16, lineHeight: 24, fontFamily: fonts.regular },
@@ -135,11 +73,17 @@ export const typography = {
 /** Montos: siempre dígitos tabulares para que las columnas alineen. */
 export const tabularNums = { fontVariant: ['tabular-nums' as const] }
 
-/** Elevación (§6.3): sombras suaves y frías, nunca negras duras. */
+/**
+ * Elevación. Las superficies son planas y se separan con capas tonales
+ * (bg → surface → surface2) y borde. Solo lo que flota lleva sombra, muy suave.
+ */
 export const shadow = {
-  sm: { shadowColor: '#0B1730', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
-  md: { shadowColor: '#0B1730', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  lg: { shadowColor: '#0B1730', shadowOpacity: 0.16, shadowRadius: 28, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  /** Botón de acción flotante. */
+  floating: { shadowColor: '#0B1230', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  /** Barra de pestañas. */
+  bar: { shadowColor: '#0B1230', shadowOpacity: 0.1, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
+  /** Hojas, diálogos y marco web. */
+  sheet: { shadowColor: '#0B1230', shadowOpacity: 0.16, shadowRadius: 28, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
 } as const
 
 /** Movimiento. 150–250ms, curva cubic-bezier(0.22, 1, 0.36, 1). Respetar reduce-motion. */
@@ -150,20 +94,53 @@ export const motion = {
   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const
 
+/** Capa 3: medidas por componente. */
+export const component = {
+  button: { heightMd: 48, heightLg: 52, paddingX: 20, iconSize: 18, gap: space.sm },
+  field: { minHeight: 52, paddingX: 16, marginBottom: 18, borderWidth: 1, borderWidthActive: 1.5 },
+  listRow: { minHeight: 56 },
+  tabBar: { height: 68, fab: 52, fabIcon: 26, icon: 22, padding: 6, inset: 16 },
+  /** Espacio inferior para que el contenido no quede bajo la tab bar flotante. */
+  screen: { tabBarClearance: 112 },
+  segmented: { minHeight: 48, padding: 4, gap: 4 },
+  chip: { minHeight: 36, minHeightWeb: 44, paddingX: 14, gap: 8 },
+  iconButton: { size: 44, icon: 20 },
+  iconBadge: { size: 40 },
+  avatar: { size: 96 },
+  progress: { height: 8 },
+  swatch: { size: 28, check: 16 },
+  categoriaCelda: { minHeight: 84 },
+  hero: { minHeight: 176, padding: 24, spacerBottom: 72, haloLarge: 220, haloSmall: 140 },
+  vacio: { minHeight: 360, minHeightCompacto: 320 },
+} as const
+
 /** Tema resuelto que consume la UI. */
 export interface Theme {
   mode: 'light' | 'dark'
   colors: {
     brand: typeof brand
     accent: typeof accent
-    /** Superficies dependientes del modo. */
+    /** Superficies: fondo, tarjeta, capa elevada y velo de modales. */
     bg: string
     surface: string
     surface2: string
+    overlay: string
     border: string
+    /** Texto. */
     text: string
     textMuted: string
+    /** Enlaces y texto de acción sobre surface (AA). */
+    link: string
+    /** Alias de `link`, conservado por compatibilidad. */
     actionText: string
+    /** Acción. `primary` es botón y FAB; `onPrimary` el contenido sobre él. */
+    primary: string
+    primaryPressed: string
+    onPrimary: string
+    secondary: string
+    onSecondary: string
+    /** Anillo de foco de inputs. */
+    focus: string
     /** Fondo suave de marca: chips seleccionados, íconos activos. */
     brandSoft: string
     /** Texto sobre brandSoft (chip seleccionado): AA en ambos modos. */
@@ -173,13 +150,13 @@ export interface Theme {
     /** Fondo y texto de mensajes de error de formulario. */
     dangerSoft: string
     dangerText: string
-    /** Glass (§6.1): solo tab bar, modales y tarjeta de saldo. */
+    /** Glass: solo tab bar, modales y tarjeta de saldo. */
     glassFill: string
     glassBorder: string
     /** Fondo exterior en web, alrededor de la columna móvil, y su halo de marca. */
     backdrop: string
     backdropGlow: string
-    /** Color semántico financiero del modo activo. */
+    /** Color semántico financiero del modo activo. Fijo: ignora el color dinámico. */
     financial: typeof financialLight | typeof financialDark
   }
   radius: typeof radius
@@ -188,6 +165,7 @@ export interface Theme {
   typography: typeof typography
   shadow: typeof shadow
   motion: typeof motion
+  component: typeof component
 }
 
 export const lightTheme: Theme = {
@@ -195,22 +173,31 @@ export const lightTheme: Theme = {
   colors: {
     brand,
     accent,
-    bg: neutral[50],
-    surface: neutral[0],
-    surface2: neutral[100],
-    border: neutral[200],
-    text: neutral[900],
-    textMuted: neutral[600],
-    actionText: brand[600],
-    brandSoft: brand[100],
-    brandSoftText: brand[700],
-    placeholder: neutral[600],
+    bg: neutrosClaro.bg,
+    surface: neutrosClaro.surface,
+    // Capa tonal entre bg y borde; en claro no hay surface2 propio en la paleta.
+    surface2: primario[50],
+    overlay: 'rgba(9,12,20,0.55)',
+    border: neutrosClaro.line,
+    text: neutrosClaro.text,
+    textMuted: neutrosClaro.muted,
+    link: primario[600],
+    actionText: primario[600],
+    primary: primario[600],
+    primaryPressed: primario[700],
+    onPrimary: blanco,
+    secondary: neutrosClaro.surface,
+    onSecondary: neutrosClaro.text,
+    focus: primario[600],
+    brandSoft: primario[100],
+    brandSoftText: primario[900],
+    placeholder: neutrosClaro.muted,
     dangerSoft: '#FEF2F2',
     dangerText: '#B91C1C',
     glassFill: 'rgba(255,255,255,0.72)',
-    glassBorder: 'rgba(15,23,42,0.06)',
-    backdrop: '#E9EDF3',
-    backdropGlow: 'rgba(37,99,235,0.10)',
+    glassBorder: 'rgba(15,20,32,0.06)',
+    backdrop: '#E9ECF3',
+    backdropGlow: 'rgba(42,75,224,0.10)',
     financial: financialLight,
   },
   radius,
@@ -219,6 +206,7 @@ export const lightTheme: Theme = {
   typography,
   shadow,
   motion,
+  component,
 }
 
 export const darkTheme: Theme = {
@@ -226,22 +214,30 @@ export const darkTheme: Theme = {
   colors: {
     brand,
     accent,
-    bg: darkPalette.bg,
-    surface: darkPalette.surface,
-    surface2: darkPalette.surface2,
-    border: darkPalette.border,
-    text: darkPalette.text,
-    textMuted: darkPalette.textMuted,
-    actionText: '#60A5FA',
-    brandSoft: 'rgba(59,130,246,0.16)',
-    brandSoftText: '#60A5FA',
-    placeholder: '#7D8897',
+    bg: neutrosOscuro.bg,
+    surface: neutrosOscuro.surface,
+    surface2: neutrosOscuro.surface2,
+    overlay: 'rgba(0,0,0,0.65)',
+    border: neutrosOscuro.line,
+    text: neutrosOscuro.text,
+    textMuted: neutrosOscuro.muted,
+    link: primario[400],
+    actionText: primario[400],
+    primary: primario[500],
+    primaryPressed: primario[600],
+    onPrimary: blanco,
+    secondary: neutrosOscuro.surface2,
+    onSecondary: neutrosOscuro.text,
+    focus: primario[400],
+    brandSoft: primario[950],
+    brandSoftText: primario[300],
+    placeholder: neutrosOscuro.muted,
     dangerSoft: 'rgba(248,113,113,0.12)',
-    dangerText: financialDark.expense,
-    glassFill: 'rgba(20,26,36,0.72)',
+    dangerText: financieroOscuro.expense,
+    glassFill: 'rgba(19,26,40,0.72)',
     glassBorder: 'rgba(255,255,255,0.08)',
-    backdrop: '#06090F',
-    backdropGlow: 'rgba(37,99,235,0.18)',
+    backdrop: '#05070C',
+    backdropGlow: 'rgba(58,98,245,0.18)',
     financial: financialDark,
   },
   radius,
@@ -250,4 +246,5 @@ export const darkTheme: Theme = {
   typography,
   shadow,
   motion,
+  component,
 }

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native'
 import { useTheme } from '@/theme'
 import { PressableScale } from './PressableScale'
 
-/** Botón circular de solo ícono (volver, cerrar). 44 px: área táctil real también en web, donde hitSlop no aplica. */
+/** Botón circular de solo ícono (volver, cerrar). Tamaño en `component.iconButton` (44): área táctil real también en web, donde hitSlop no aplica. */
 export function IconButton({
   icon: Icon,
   label,
@@ -21,13 +21,21 @@ export function IconButton({
       accessibilityLabel={label}
       onPress={onPress}
       scaleTo={0.92}
-      style={[styles.base, { backgroundColor: theme.colors.surface2 }]}
+      style={[
+        styles.base,
+        {
+          width: theme.component.iconButton.size,
+          height: theme.component.iconButton.size,
+          borderRadius: theme.radius.full,
+          backgroundColor: theme.colors.surface2,
+        },
+      ]}
     >
-      <Icon size={20} color={theme.colors.text} strokeWidth={2} />
+      <Icon size={theme.component.iconButton.icon} color={theme.colors.text} strokeWidth={2} />
     </PressableScale>
   )
 }
 
 const styles = StyleSheet.create({
-  base: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  base: { alignItems: 'center', justifyContent: 'center' },
 })

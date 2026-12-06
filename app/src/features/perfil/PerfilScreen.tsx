@@ -1,6 +1,6 @@
 import { useQuery, usePowerSync } from '@powersync/react-native'
 import { useRef, useState } from 'react'
-import { Image, View } from 'react-native'
+import { Image, Switch, View } from 'react-native'
 import LogOut from 'lucide-react-native/icons/log-out'
 
 import { Button } from '@/components/Button'
@@ -9,7 +9,8 @@ import { Text } from '@/components/Text'
 import { Field } from '@/components/Field'
 import { Screen } from '@/components/Screen'
 import { useAuth } from '@/lib/auth/AuthProvider'
-import { useTheme } from '@/theme'
+import { usePreferencia } from '@/lib/preferencias'
+import { colorDinamicoDisponible, useTheme } from '@/theme'
 
 import { guardarPerfil } from './perfilRepo'
 import { showAlert } from '@/lib/ui/alert'
@@ -41,6 +42,7 @@ export function PerfilScreen() {
         <Text tone="muted">Aún no encontramos tu perfil. Completa el registro inicial.</Text>
       ) : null}
       {perfil ? <PerfilEditor key={perfil.id} perfil={perfil} /> : null}
+      <Apariencia />
       <View style={{ marginTop: theme.space.xl }}>
         <Button
           label="Cerrar sesión"
@@ -50,6 +52,36 @@ export function PerfilScreen() {
         />
       </View>
     </Screen>
+  )
+}
+
+/** Ajustes de apariencia. El color dinámico solo existe en Android 12+; en el resto no se muestra. */
+function Apariencia() {
+  const theme = useTheme()
+  const [colorDinamico, setColorDinamico] = usePreferencia('colorDinamico')
+  if (!colorDinamicoDisponible()) return null
+  return (
+    <View style={{ marginTop: theme.space.xl }}>
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.md, minHeight: theme.component.listRow.minHeight }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyLg" style={{ fontFamily: theme.typography.fonts.medium }}>
+              Color dinámico del sistema
+            </Text>
+            <Text variant="caption" tone="muted">
+              Usa los colores de tu fondo de pantalla en superficies y acentos. Los colores de ingresos, gastos y deudas no cambian.
+            </Text>
+          </View>
+          <Switch
+            accessibilityLabel="Color dinámico del sistema"
+            value={colorDinamico}
+            onValueChange={setColorDinamico}
+            trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+            thumbColor={theme.colors.surface}
+          />
+        </View>
+      </Card>
+    </View>
   )
 }
 
@@ -98,16 +130,16 @@ function PerfilEditor({ perfil }: { perfil: PerfilRow }) {
           <Image
             source={{ uri: foto }}
             accessibilityLabel="Tu foto de perfil"
-            style={{ width: 96, height: 96, borderRadius: 48 }}
+            style={{ width: theme.component.avatar.size, height: theme.component.avatar.size, borderRadius: theme.radius.full }}
             onError={() => setFotoFallida(foto)}
           />
         ) : (
           <View
             accessibilityLabel="Perfil sin foto disponible"
             style={{
-              width: 96,
-              height: 96,
-              borderRadius: 48,
+              width: theme.component.avatar.size,
+              height: theme.component.avatar.size,
+              borderRadius: theme.radius.full,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: theme.colors.brandSoft,

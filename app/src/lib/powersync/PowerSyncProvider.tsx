@@ -67,7 +67,7 @@ export function PowerSyncProvider({ children, userId }: { children: ReactNode; u
             <Button label="Reintentar" onPress={() => { setState(null); setAttempt((value) => value + 1) }} />
             <Button label="Cerrar sesión" variant="ghost" onPress={() => { void signOut().catch(() => showAlert('No se pudo cerrar sesión', 'Intenta de nuevo.')) }} />
           </>
-        ) : <ActivityIndicator accessibilityLabel="Abriendo la base de datos" color={theme.colors.brand[600]} />}
+        ) : <ActivityIndicator accessibilityLabel="Abriendo la base de datos" color={theme.colors.primary} />}
       </View>
     </Screen>
   )

@@ -41,7 +41,10 @@ export function Amount({
   const theme = useTheme()
   const [width, setWidth] = useState(0)
   // En web `adjustsFontSizeToFit` no existe: se estima el ancho del texto
-  // (dígitos tabulares de Inter ≈ 0,62 em) y se reduce la fuente para que quepa.
+  // (dígitos tabulares de Space Grotesk ≈ 0,62 em) y se reduce la fuente para que quepa.
+  // Las cifras van en Space Grotesk: bold en las variantes grandes, semibold en el resto.
+  const familia =
+    variant === 'hero' || variant === 'display' ? theme.typography.fonts.displayBold : theme.typography.fonts.displaySemibold
   const fitOnWeb = Platform.OS === 'web' && props.adjustsFontSizeToFit
   const base = (props.style as { fontSize?: number } | undefined)?.fontSize ?? theme.typography.scale[variant].fontSize
   const fitted = fitOnWeb && width > 0 ? Math.min(base, width / (text.length * 0.62)) : base
@@ -57,7 +60,7 @@ export function Amount({
         if (fitOnWeb) setWidth(e.nativeEvent.layout.width)
         props.onLayout?.(e)
       }}
-      style={[props.style, fitStyle]}
+      style={[{ fontFamily: familia }, props.style, fitStyle]}
     >
       {text}
     </Text>

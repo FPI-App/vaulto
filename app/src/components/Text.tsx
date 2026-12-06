@@ -1,6 +1,6 @@
 import { Text as RNText, type TextProps } from 'react-native'
 
-import { onBrand, tabularNums, useTheme, type Theme } from '@/theme'
+import { tabularNums, useTheme, type Theme } from '@/theme'
 
 export type TextVariant = keyof Theme['typography']['scale']
 export type TextTone =
@@ -53,7 +53,7 @@ export function toneColor(theme: Theme, tone: TextTone): string {
     case 'brand':
       return theme.colors.actionText
     case 'onBrand':
-      return onBrand.text
+      return theme.colors.onPrimary
     case 'income':
     case 'expense':
     case 'debt':

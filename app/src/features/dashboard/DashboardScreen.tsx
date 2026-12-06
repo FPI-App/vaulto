@@ -21,7 +21,7 @@ import { PressableScale } from '@/components/PressableScale'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { useAuth } from '@/lib/auth/AuthProvider'
-import { onBrand, useTheme } from '@/theme'
+import { component, onBrand, radius, useTheme } from '@/theme'
 
 import { useDashboard } from './useDashboard'
 
@@ -55,10 +55,13 @@ export function DashboardScreen() {
         accessibilityLabel="Disponible. Abre tus cuentas"
         onPress={() => router.navigate('/cuentas')}
         scaleTo={0.985}
-        style={[styles.hero, { borderRadius: theme.radius.lg + 4 }, theme.shadow.md]}
+        style={[
+          styles.hero,
+          { borderRadius: theme.radius.lg, padding: theme.component.hero.padding, minHeight: theme.component.hero.minHeight },
+        ]}
       >
         <LinearGradient
-          colors={[theme.colors.brand[600], theme.colors.brand[700]]}
+          colors={[theme.colors.primary, theme.colors.primaryPressed]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -67,18 +70,18 @@ export function DashboardScreen() {
         <View pointerEvents="none" style={[styles.halo, styles.haloA]} />
         <View pointerEvents="none" style={[styles.halo, styles.haloB]} />
 
-        <Text variant="label" style={{ color: onBrand.textMuted }}>
+        <Text variant="label" tone="onBrand" style={{ opacity: 0.96 }}>
           Disponible
         </Text>
         <Amount
           value={disponible}
-          variant="display"
+          variant="hero"
           tone="onBrand"
           adjustsFontSizeToFit
-          style={{ marginTop: theme.space.sm, fontSize: 38, lineHeight: 46 }}
+          style={{ marginTop: theme.space.sm }}
         />
         <View style={[styles.heroPie, { marginTop: theme.space.xl }]}>
-          <Text variant="caption" style={{ color: onBrand.textMuted, flex: 1 }}>
+          <Text variant="caption" tone="onBrand" style={{ opacity: 0.96, flex: 1 }}>
             {cuentasActivas === 0
               ? 'Aún no tienes cuentas activas'
               : `En ${cuentasActivas} ${cuentasActivas === 1 ? 'cuenta activa' : 'cuentas activas'}`}
@@ -87,7 +90,7 @@ export function DashboardScreen() {
             <Text variant="label" tone="onBrand">
               Ver cuentas
             </Text>
-            <ChevronRight size={16} color={onBrand.text} strokeWidth={2.2} />
+            <ChevronRight size={16} color={theme.colors.onPrimary} strokeWidth={2.2} />
           </View>
         </View>
       </PressableScale>
@@ -117,7 +120,7 @@ export function DashboardScreen() {
             <Text tone="muted">No pudimos cargar tus deudas. Toca para intentarlo de nuevo.</Text>
           </Pressable>
         ) : !deudas ? (
-          <View style={{ height: 72 }} />
+          <View style={{ height: theme.component.hero.spacerBottom }} />
         ) : deudas.vencimientos.length === 0 ? (
           <View style={[styles.vacio, { paddingVertical: theme.space.xl, gap: theme.space.md }]}>
             <IconBadge icon={CalendarClock} color={theme.colors.textMuted} size={40} />
@@ -199,10 +202,10 @@ function FilaVencimiento({ v, divider }: { v: VencimientoResumen; divider: boole
 
 const styles = StyleSheet.create({
   saludo: {},
-  hero: { overflow: 'hidden', padding: 24, minHeight: 176 },
-  halo: { position: 'absolute', borderRadius: 999, backgroundColor: onBrand.halo },
-  haloA: { width: 220, height: 220, top: -90, right: -60 },
-  haloB: { width: 140, height: 140, bottom: -70, right: 40, backgroundColor: onBrand.haloAccent },
+  hero: { overflow: 'hidden' },
+  halo: { position: 'absolute', borderRadius: radius.full, backgroundColor: onBrand.halo },
+  haloA: { width: component.hero.haloLarge, height: component.hero.haloLarge, top: -90, right: -60 },
+  haloB: { width: component.hero.haloSmall, height: component.hero.haloSmall, bottom: -70, right: 40, backgroundColor: onBrand.haloAccent },
   heroPie: { flexDirection: 'row', alignItems: 'center' },
   verCuentas: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   fila: { flexDirection: 'row' },

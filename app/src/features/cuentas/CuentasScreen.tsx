@@ -19,7 +19,7 @@ import { ListRow } from '@/components/ListRow'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
-import { useTheme } from '@/theme'
+import { component, useTheme } from '@/theme'
 
 import { useCuentas, type CuentaConSaldo } from './data/useCuentas'
 
@@ -171,5 +171,5 @@ function FilaCuenta({
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
-  vacio: { minHeight: 360, flexDirection: 'row' },
+  vacio: { minHeight: component.vacio.minHeight, flexDirection: 'row' },
 })

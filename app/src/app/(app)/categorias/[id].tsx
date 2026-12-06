@@ -66,7 +66,7 @@ export default function EditarCategoriaScreen() {
       {!categoria ? (
         <View style={styles.center}>
           {cargando ? (
-            <ActivityIndicator color={theme.colors.brand[600]} />
+            <ActivityIndicator color={theme.colors.primary} />
           ) : (
             <Text tone="muted">
               Categoría no encontrada.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { Platform, TextInput, View, type TextInputProps } from 'react-native'
 
 import { useTheme } from '@/theme'
 import { Text } from './Text'
@@ -18,11 +18,11 @@ export function Field({
   const borderColor = error
     ? theme.colors.financial.expense
     : focused
-      ? theme.colors.brand[600]
+      ? theme.colors.focus
       : theme.colors.border
 
   return (
-    <View style={styles.wrapper}>
+    <View style={{ marginBottom: theme.component.field.marginBottom }}>
       <Text variant="label" tone="muted" style={{ marginBottom: theme.space.sm }}>
         {label}
       </Text>
@@ -38,13 +38,13 @@ export function Field({
           onBlur?.(e)
         }}
         style={[
-          styles.input,
           theme.typography.scale.bodyLg,
           {
-            minHeight: 52,
+            minHeight: theme.component.field.minHeight,
             borderRadius: theme.radius.sm,
             borderColor,
-            borderWidth: focused || error ? 1.5 : 1,
+            borderWidth: focused || error ? theme.component.field.borderWidthActive : theme.component.field.borderWidth,
+            paddingHorizontal: theme.component.field.paddingX,
             backgroundColor: theme.colors.surface,
             color: theme.colors.text,
           },
@@ -55,19 +55,14 @@ export function Field({
         {...inputProps}
       />
       {error ? (
-        <Text accessibilityRole="alert" variant="caption" tone="expense" style={{ marginTop: 6 }}>
+        <Text accessibilityRole="alert" variant="caption" tone="expense" style={{ marginTop: theme.space.xs }}>
           {error}
         </Text>
       ) : hint ? (
-        <Text variant="caption" tone="muted" style={{ marginTop: 6 }}>
+        <Text variant="caption" tone="muted" style={{ marginTop: theme.space.xs }}>
           {hint}
         </Text>
       ) : null}
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  wrapper: { marginBottom: 18 },
-  input: { paddingHorizontal: 16 },
-})

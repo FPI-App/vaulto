@@ -162,13 +162,18 @@ export default function DeudaDetalleScreen() {
                 <View
                   accessibilityRole="progressbar"
                   accessibilityLabel={`Pagado ${Math.round(progreso * 100)} por ciento`}
-                  style={{ height: 8, borderRadius: 4, backgroundColor: theme.colors.surface2, overflow: 'hidden' }}
+                  style={{
+                    height: theme.component.progress.height,
+                    borderRadius: theme.radius.full,
+                    backgroundColor: theme.colors.surface2,
+                    overflow: 'hidden',
+                  }}
                 >
                   <View
                     style={{
-                      height: 8,
+                      height: theme.component.progress.height,
                       width: `${Math.round(progreso * 100)}%`,
-                      borderRadius: 4,
+                      borderRadius: theme.radius.full,
                       backgroundColor: deuda.estado === 'saldada' ? theme.colors.financial.success : theme.colors.financial.debt,
                     }}
                   />

@@ -32,7 +32,7 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="caption" tone="muted" numberOfLines={1} style={{ marginTop: 2 }}>
+          <Text variant="caption" tone="muted" numberOfLines={1} style={{ marginTop: theme.space.xs / 2 }}>
             {subtitle}
           </Text>
         ) : null}
@@ -42,7 +42,7 @@ export function ListRow({
   )
   const rowStyle = [
     styles.row,
-    { gap: theme.space.md, paddingVertical: theme.space.md },
+    { gap: theme.space.md, paddingVertical: theme.space.md, minHeight: theme.component.listRow.minHeight },
     divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border },
   ]
   if (!onPress) return <View style={rowStyle}>{content}</View>
@@ -60,7 +60,7 @@ export function ListRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 56 },
+  row: { flexDirection: 'row', alignItems: 'center' },
   texts: { flex: 1, minWidth: 0 },
   trailing: { alignItems: 'flex-end', flexShrink: 0 },
 })

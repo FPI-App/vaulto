@@ -22,7 +22,15 @@ export function SegmentedControl<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.row, { backgroundColor: theme.colors.surface2, borderRadius: theme.radius.md }]}
+      style={[
+        styles.row,
+        {
+          backgroundColor: theme.colors.surface2,
+          borderRadius: theme.radius.md,
+          gap: theme.component.segmented.gap,
+          padding: theme.component.segmented.padding,
+        },
+      ]}
     >
       {options.map((opt) => {
         const active = opt.value === value
@@ -36,9 +44,9 @@ export function SegmentedControl<T extends string>({
               styles.seg,
               {
                 borderRadius: theme.radius.sm,
+                minHeight: theme.component.segmented.minHeight,
                 backgroundColor: active ? theme.colors.surface : 'transparent',
               },
-              active && theme.shadow.sm,
             ]}
           >
             <Text
@@ -56,6 +64,6 @@ export function SegmentedControl<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 4, padding: 4 },
-  seg: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40 },
+  row: { flexDirection: 'row' },
+  seg: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 })

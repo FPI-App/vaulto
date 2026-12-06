@@ -67,7 +67,7 @@ export default function EditarMovimientoScreen() {
       {!movimiento ? (
         <View style={styles.center}>
           {cargando ? (
-            <ActivityIndicator color={theme.colors.brand[600]} />
+            <ActivityIndicator color={theme.colors.primary} />
           ) : (
             <Text tone="muted">
               Movimiento no encontrado.
