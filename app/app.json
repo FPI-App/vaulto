@@ -3,7 +3,7 @@
     "name": "Vaulto",
     "slug": "vaulto",
     "scheme": "vaulto",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.vaulto.app"
     },
     "android": {
-      "package": "com.vaulto.app"
+      "package": "com.vaulto.app",
+      "versionCode": 2
     },
     "web": {
       "bundler": "metro",
