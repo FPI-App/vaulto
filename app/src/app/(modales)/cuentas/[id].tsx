@@ -26,11 +26,13 @@ import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function EditarCuentaScreen() {
   const theme = useTheme()
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { espacioId } = useEspacioActual()
@@ -52,7 +54,10 @@ export default function EditarCuentaScreen() {
       await operacion()
       if (tipo === 'quitar') haptics.deshacer()
       else haptics.confirmar()
-      if (cerrar) router.back()
+      if (cerrar) {
+        marcarGuardado()
+        router.back()
+      }
       alExito?.()
     } catch (e) {
       haptics.error()
@@ -138,6 +143,7 @@ export default function EditarCuentaScreen() {
       ) : (
         <>
           <FormularioCuenta
+            onCambios={marcarCambios}
             key={`${espacioId}:${id}`}
             guardando={guardando}
             ctaLabel="Guardar cambios"

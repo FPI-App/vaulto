@@ -91,6 +91,9 @@ describe('valor decimal exacto', () => {
   })
   it('lectura accesible', () => {
     expect(lecturaMonto('1250000')).toBe('1.250.000 pesos')
+    expect(lecturaMonto('1')).toBe('1 peso')
+    expect(lecturaMonto('2')).toBe('2 pesos')
+    expect(lecturaMonto('0')).toBe('0 pesos')
     expect(lecturaMonto('')).toBe('Sin monto')
   })
 })

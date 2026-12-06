@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { normalizarMontoInput } from '@vaulto/shared'
 
@@ -13,6 +13,7 @@ import { useTheme } from '@/theme'
 
 import type { DatosDeuda } from './data/deudasRepo'
 import { haptics } from '@/lib/haptics'
+import { hayCambios } from '@/lib/ui/cambios'
 import { showAlert } from '@/lib/ui/alert'
 import { montoParaGuardar, separarEntradaInicial } from '@/lib/ui/monto'
 
@@ -21,11 +22,14 @@ export function FormularioDeuda({
   guardando,
   ctaLabel,
   onSubmit,
+  onCambios,
 }: {
   inicial?: Partial<DatosDeuda>
   guardando: boolean
   ctaLabel: string
   onSubmit: (datos: DatosDeuda) => void
+  /** Avisa si hay cambios sin guardar (para confirmar al descartar). */
+  onCambios?: (hay: boolean) => void
 }) {
   const theme = useTheme()
   const [direccion, setDireccion] = useState<DatosDeuda['direccion']>(inicial?.direccion ?? 'yo_debo')
@@ -35,6 +39,20 @@ export function FormularioDeuda({
   const [fechaLimite, setFechaLimite] = useState(inicial?.fecha_limite ?? '')
   const [prioridad, setPrioridad] = useState(String(inicial?.prioridad ?? 0))
   const [nota, setNota] = useState(inicial?.nota ?? '')
+
+  const [base] = useState(() => ({
+    direccion: inicial?.direccion ?? 'yo_debo',
+    contraparte: inicial?.contraparte ?? '',
+    monto: separarEntradaInicial(inicial?.monto_inicial).digitos,
+    fechaLimite: inicial?.fecha_limite ?? '',
+    prioridad: String(inicial?.prioridad ?? 0),
+    nota: inicial?.nota ?? '',
+  }))
+  const sucio = hayCambios({ direccion, contraparte, monto, fechaLimite, prioridad, nota }, base)
+  useEffect(() => {
+    onCambios?.(sucio)
+    return () => onCambios?.(false)
+  }, [sucio, onCambios])
 
   function submit() {
     const montoNormalizado = monto ? normalizarMontoInput(montoParaGuardar(monto, inicial?.monto_inicial)) : null

@@ -57,6 +57,7 @@ function Navigation() {
           redirectTo={isRecoveringPassword ? '/(auth)/set-password' : '/(auth)/login'}
         >
           <Stack.Screen name="(app)" />
+          <Stack.Screen name="(modales)" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
     </SyncProviders>

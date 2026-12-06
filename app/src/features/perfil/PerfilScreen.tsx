@@ -1,6 +1,7 @@
 import { useQuery, usePowerSync } from '@powersync/react-native'
-import { useRef, useState } from 'react'
-import { Image, Platform, View } from 'react-native'
+import { useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useRef, useState } from 'react'
+import { BackHandler, Image, Platform, View } from 'react-native'
 import LogOut from 'lucide-react-native/icons/log-out'
 
 import { Button } from '@/components/Button'
@@ -18,6 +19,7 @@ import { colorDinamicoDisponible, useTheme } from '@/theme'
 import { guardarPerfil } from './perfilRepo'
 import { showAlert } from '@/lib/ui/alert'
 import { mensajeError } from '@/lib/ui/mensajeError'
+import { hayCambios } from '@/lib/ui/cambios'
 
 interface PerfilRow {
   id: string
@@ -167,6 +169,52 @@ function PerfilEditor({ perfil }: { perfil: PerfilRow }) {
   const [fotoFallida, setFotoFallida] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
   const foto = perfil.foto_url?.startsWith('https://') ? perfil.foto_url : null
+  const router = useRouter()
+  const sucio = hayCambios(
+    {
+      nombre: nombre ?? perfil.nombre,
+      apellido: apellido ?? perfil.apellido,
+      username: username ?? perfil.username,
+      foto: fotoUrl ?? perfil.foto_url,
+      descripcion: descripcion ?? perfil.descripcion,
+      ocupacion: ocupacion ?? perfil.ocupacion,
+    },
+    {
+      nombre: perfil.nombre,
+      apellido: perfil.apellido,
+      username: perfil.username,
+      foto: perfil.foto_url,
+      descripcion: perfil.descripcion,
+      ocupacion: perfil.ocupacion,
+    },
+  )
+
+  // Perfil es una pestaña: no hay `beforeRemove`. Con cambios sin guardar, el botón/gesto
+  // atrás de Android pide confirmar. Cambiar de pestaña con la barra no se intercepta.
+  useFocusEffect(
+    useCallback(() => {
+      if (!sucio) return undefined
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        confirmar({
+          titulo: '¿Descartar cambios?',
+          mensaje: 'Si sales ahora, perderás lo que escribiste.',
+          etiquetaConfirmar: 'Descartar',
+          etiquetaCancelar: 'Seguir editando',
+          alConfirmar: () => {
+            setNombre(null)
+            setApellido(null)
+            setUsername(null)
+            setFotoUrl(null)
+            setDescripcion(null)
+            setOcupacion(null)
+            router.back()
+          },
+        })
+        return true
+      })
+      return () => sub.remove()
+    }, [sucio, router]),
+  )
 
   async function guardar() {
     if (submitting.current) return
