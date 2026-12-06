@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CATEGORIAS_POR_DEFECTO,
+  COLORES_ANTERIORES_SUGERIDAS,
   COLORES_CATEGORIA,
+  COLORES_CATEGORIA_LEGADO,
+  MIGRACION_COLOR_LEGADO,
+  esColorCategoriaValido,
   ICONOS_CATEGORIA,
   esIconoCategoria,
   idCategoriaSugerida,
@@ -54,6 +58,22 @@ describe('CATEGORIAS_POR_DEFECTO', () => {
     expect(new Set(CATEGORIAS_POR_DEFECTO.map((c) => c.slug)).size).toBe(CATEGORIAS_POR_DEFECTO.length)
   })
 
+  it('no usa colores legados y cubre cada slug en el mapa anterior', () => {
+    for (const c of CATEGORIAS_POR_DEFECTO) {
+      expect(COLORES_CATEGORIA_LEGADO as readonly string[]).not.toContain(c.color)
+      expect(COLORES_ANTERIORES_SUGERIDAS[c.slug]).toBeDefined()
+    }
+  })
+
+  it('la paleta nueva y la legada son disjuntas y el mapeo apunta a la nueva', () => {
+    for (const viejo of COLORES_CATEGORIA_LEGADO) {
+      expect(COLORES_CATEGORIA as readonly string[]).not.toContain(viejo)
+      if (viejo in MIGRACION_COLOR_LEGADO) expect(COLORES_CATEGORIA as readonly string[]).toContain(MIGRACION_COLOR_LEGADO[viejo])
+    }
+    expect(esColorCategoriaValido('#DC2626')).toBe(true)
+    expect(esColorCategoriaValido('#000000')).toBe(false)
+  })
+
   it('trae sugerencias de ingreso y de egreso', () => {
     const tipos = new Set(CATEGORIAS_POR_DEFECTO.map((c) => c.tipo))
     expect(tipos).toEqual(new Set(['ingreso', 'egreso']))
@@ -65,5 +85,26 @@ describe('esIconoCategoria', () => {
     expect(esIconoCategoria('house')).toBe(true)
     expect(esIconoCategoria('cart')).toBe(false)
     expect(esIconoCategoria(null)).toBe(false)
+  })
+})
+
+describe('contraste de la paleta de categorías', () => {
+  const luminancia = (hex: string): number => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contraste = (a: string, b: string): number => {
+    const [x, y] = [luminancia(a), luminancia(b)]
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+  }
+
+  // El glifo se dibuja con el color de la categoría: gráfico no textual, mínimo 3:1 (WCAG 1.4.11).
+  it.each(COLORES_CATEGORIA)('%s llega a 3:1 sobre fondos claros y la superficie oscura', (color) => {
+    for (const fondo of ['#FFFFFF', '#F7F8FB', '#131A28']) {
+      expect(contraste(color, fondo)).toBeGreaterThanOrEqual(3)
+    }
   })
 })

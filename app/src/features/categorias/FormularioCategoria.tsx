@@ -5,6 +5,7 @@ import Check from 'lucide-react-native/icons/check'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import {
   COLORES_CATEGORIA,
+  COLORES_CATEGORIA_LEGADO,
   ICONOS_CATEGORIA,
   type IconoCategoria,
   type TipoCategoria,
@@ -48,26 +49,25 @@ const NOMBRE_ICONO: Record<IconoCategoria, string> = {
   ellipsis: 'Otros',
 }
 
-const NOMBRE_COLOR: Record<(typeof COLORES_CATEGORIA)[number], string> = {
-  '#DC2626': 'Rojo',
+const NOMBRE_COLOR: Record<string, string> = {
   '#EA580C': 'Naranja',
+  '#A16207': 'Mostaza',
+  '#9A5B34': 'Café',
+  '#DB2777': 'Rosa',
+  '#C026D3': 'Fucsia',
+  '#2563EB': 'Azul',
+  '#4363D8': 'Índigo',
+  '#0284C7': 'Cielo',
+  '#78716C': 'Piedra',
+  '#64748B': 'Pizarra',
+  // Legado: solo se muestra si la categoría editada aún lo tiene.
+  '#DC2626': 'Rojo',
   '#B45309': 'Ámbar',
   '#16A34A': 'Verde',
   '#0D9488': 'Verde azulado',
   '#0891B2': 'Cian',
-  '#2563EB': 'Azul',
   '#8B5CF6': 'Violeta',
-  '#DB2777': 'Rosa',
-  '#64748B': 'Gris',
 }
-
-/**
- * Tonos del catálogo que se confunden con ingreso (verde) y gasto (rojo), los
- * colores del dinero. No se ofrecen en categorías nuevas; si una categoría ya
- * lo tiene (p. ej. las sugeridas), se sigue mostrando para poder conservarlo.
- * El catálogo compartido no cambia: validar y guardar colores sigue igual.
- */
-const COLORES_QUE_CHOCAN_CON_DINERO: readonly string[] = ['#DC2626', '#16A34A']
 
 export interface ValoresInicialesCategoria {
   nombre?: string
@@ -94,8 +94,11 @@ export function FormularioCategoria({
   const theme = useTheme()
   const [nombre, setNombre] = useState(inicial?.nombre ?? '')
   const [icono, setIcono] = useState<IconoCategoria>(inicial?.icono ?? 'ellipsis')
-  const [color, setColor] = useState<string>(inicial?.color ?? COLORES_CATEGORIA[6])
-  const colores = COLORES_CATEGORIA.filter((hex) => !COLORES_QUE_CHOCAN_CON_DINERO.includes(hex) || hex === inicial?.color)
+  const [color, setColor] = useState<string>(inicial?.color ?? COLORES_CATEGORIA[5])
+  const colores: readonly string[] =
+    inicial?.color && (COLORES_CATEGORIA_LEGADO as readonly string[]).includes(inicial.color)
+      ? [...COLORES_CATEGORIA, inicial.color]
+      : COLORES_CATEGORIA
 
   function submit() {
     const nombreLimpio = nombre.trim()
