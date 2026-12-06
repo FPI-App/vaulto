@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Isotipo Vaulto monocromo">
+  <defs>
+    <mask id="separacion" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <rect width="48" height="48" fill="white"/>
+      <circle cx="37" cy="10" r="5.6" fill="black"/>
+    </mask>
+  </defs>
   <rect x="0" y="0" width="48" height="48" rx="17" fill="#DCE6FF"/>
-  <path d="M11 19 L20.5 33 L37 10" stroke="#1D3194" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <circle cx="37" cy="10" r="3.6" fill="#1D3194"/>
+  <path d="M11 19 L20.5 33 L37 10" stroke="#1D3194" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" fill="none" mask="url(#separacion)"/>
+  <circle cx="37" cy="10" r="3.4" fill="#1D3194"/>
 </svg>

@@ -37,7 +37,7 @@ Lockup horizontal: isotipo a la izquierda y wordmark a la derecha, con una separ
 | Monocromo / temático claro | `#DCE6FF` | `#1D3194` | `#1D3194` | Ícono temático de Android, una tinta |
 | Temático oscuro | `#1B2C75` | `#DCE6FF` | `#DCE6FF` | Ícono temático en modo oscuro |
 
-En monocromo el destello toma el color de la V: el ámbar solo existe en la versión a color.
+En monocromo el destello toma el color de la V y se separa del trazo con un corte de 2 unidades (máscara en `isotipo-mono.svg`), para que no se funda en una mancha a tamaño de ícono. El ámbar solo existe en la versión a color.
 
 ## Área de respeto y tamaños mínimos
 
