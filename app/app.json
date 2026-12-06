@@ -12,7 +12,13 @@
     },
     "android": {
       "package": "com.vaulto.app",
-      "versionCode": 2
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-foreground.png",
+        "monochromeImage": "./assets/images/adaptive-monochrome.png",
+        "backgroundColor": "#2A4BE0"
+      },
+      "predictiveBackGestureEnabled": true
     },
     "web": {
       "bundler": "metro",
@@ -24,7 +30,19 @@
       "@react-native-community/datetimepicker",
       "expo-status-bar",
       "expo-font",
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F8FB",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#090C14"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
@@ -39,6 +57,7 @@
         "projectId": "3d8033e9-e3bf-460f-b39f-cbf78156b8bd"
       }
     },
-    "owner": "edav404s-team"
+    "owner": "edav404s-team",
+    "icon": "./assets/images/icon.png"
   }
 }
