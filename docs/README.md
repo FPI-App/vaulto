@@ -10,5 +10,6 @@ Documentación técnica que vive **junto al código** de Vaulto: decisiones de a
 - `PLAN-MVP1.md` — plan original del MVP1 (histórico; el modelo de datos canónico sigue vigente).
 - `decisiones/` — Architecture Decision Records (ADRs). Una decisión, un archivo, numerado.
   - `0001-repo-mono.md` — por qué Vaulto es un solo repositorio.
+- `marca/` — [manual de marca y diseño](marca/README.md): logo, color, tipografía, motion, hápticos, accesibilidad y widgets.
 
 Ver también `../ARQUITECTURA.md` (contrato técnico del esquema y la sincronización).
