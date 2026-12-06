@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
 import { diasHastaVencimiento, etiquetaVencimiento, formatCOP } from '@vaulto/shared'
 import ArrowDownLeft from 'lucide-react-native/icons/arrow-down-left'
 import ArrowUpRight from 'lucide-react-native/icons/arrow-up-right'
@@ -14,6 +14,8 @@ import { Card } from '@/components/Card'
 import { EmptyState } from '@/components/EmptyState'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
+import { FilaAnimada } from '@/components/motion/Entrada'
+import { CargandoLista } from '@/components/motion/Skeleton'
 import { Screen } from '@/components/Screen'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
@@ -68,7 +70,7 @@ export function DeudasScreen() {
         contentContainerStyle={{ paddingTop: theme.space.lg, paddingBottom: theme.component.screen.tabBarClearance, flexGrow: 1 }}
         ListEmptyComponent={
           cargando ? (
-            <ActivityIndicator accessibilityLabel="Cargando deudas" color={theme.colors.actionText} />
+            <CargandoLista filas={3} etiqueta="Cargando deudas" />
           ) : error ? undefined : (
             <EmptyState
               icon={Handshake}
@@ -77,13 +79,14 @@ export function DeudasScreen() {
             />
           )
         }
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const meDeben = item.direccion === 'me_deben'
           const saldada = item.estado === 'saldada'
           const conflicto = item.saldo_pendiente === null
           const proxima = !saldada && !conflicto && item.fecha_limite !== null && diasHastaVencimiento(item.fecha_limite) <= 1
           return (
-            <Card padded={false} style={{ paddingHorizontal: theme.space.lg, marginBottom: theme.space.md }}>
+            <FilaAnimada indice={index} entrar={index < 6} style={{ marginBottom: theme.space.md }}>
+            <Card padded={false} style={{ paddingHorizontal: theme.space.lg }}>
               <ListRow
                 accessibilityLabel={`${meDeben ? 'Te debe' : 'Debes a'} ${item.contraparte}, ${conflicto ? 'requiere revisión' : formatCOP(item.saldo_pendiente, item.currency)}`}
                 onPress={() => router.push(`/deudas/${item.id}`)}
@@ -117,6 +120,7 @@ export function DeudasScreen() {
                 }
               />
             </Card>
+            </FilaAnimada>
           )
         }}
       />
@@ -134,7 +138,7 @@ function Resumen({ titulo, icon, valor }: { titulo: string; icon: typeof ArrowDo
           {titulo}
         </Text>
       </View>
-      <Amount value={valor} variant="h3" adjustsFontSizeToFit />
+      <Amount value={valor} variant="h3" adjustsFontSizeToFit animado />
     </Card>
   )
 }

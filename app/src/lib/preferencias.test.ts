@@ -34,6 +34,7 @@ describe('normalizarPreferencias', () => {
   it('el color dinámico está apagado por defecto', () => {
     expect(PREFERENCIAS_POR_DEFECTO.colorDinamico).toBe(false)
     expect(PREFERENCIAS_POR_DEFECTO.vibracion).toBe(true)
+    expect(PREFERENCIAS_POR_DEFECTO.reducirAnimaciones).toBe(false)
   })
 })
 

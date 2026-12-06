@@ -46,6 +46,7 @@ export function PerfilScreen() {
       {perfil ? <PerfilEditor key={perfil.id} perfil={perfil} /> : null}
       <Apariencia />
       <Respuesta />
+      <Movimiento />
       <View style={{ marginTop: theme.space.xl }}>
         <Button
           label="Cerrar sesión"
@@ -89,6 +90,21 @@ function Respuesta() {
         // Al apagar no se vibra; al encender, la preferencia ya está activa.
         if (valor) haptics.interruptor(true)
       }}
+      margen={theme.space.xl}
+    />
+  )
+}
+
+/** Ajuste de movimiento: se suma a «Quitar animaciones» del sistema y rige también en web. */
+function Movimiento() {
+  const theme = useTheme()
+  const [reducir, setReducir] = usePreferencia('reducirAnimaciones')
+  return (
+    <FilaAjuste
+      titulo="Reducir animaciones"
+      descripcion="Solo fundidos suaves: sin desplazamientos, zoom ni rebotes."
+      valor={reducir}
+      onChange={setReducir}
       margen={theme.space.xl}
     />
   )

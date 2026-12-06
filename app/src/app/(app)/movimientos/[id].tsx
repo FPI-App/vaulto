@@ -70,7 +70,7 @@ export default function EditarMovimientoScreen() {
   }
 
   return (
-    <Screen>
+    <Screen desdeOrigen>
       <ModalHeader
         title={movimiento?.pago_id ? 'Abono de deuda' : 'Editar movimiento'}
         onClose={() => router.back()}

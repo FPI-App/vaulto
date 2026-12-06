@@ -1,35 +1,44 @@
+import { useRef } from 'react'
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, Easing } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+
+import { useMotionPreference } from '@/lib/motion/useMotionPreference'
+import { registrarOrigen } from '@/lib/motion/origen'
+import { escala } from '@/theme/motion'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
-// Curva de marca (§7): ease-out rápido, sin rebote.
-const EASE = Easing.bezier(0.22, 1, 0.36, 1)
-
 /**
- * Pressable que se hunde levemente al presionar (0.97). Da respuesta táctil
- * inmediata sin animar layout; con reduce-motion queda estático.
+ * Pressable que se hunde levemente al presionar (0.97, spring «firme»). Corre en
+ * el hilo de UI y es interrumpible: soltar a medio camino vuelve desde donde
+ * esté. Con reducción de movimiento no escala (solo cambia el estado visual de
+ * quien lo use). Con `origen`, al presionar guarda su rect para que el detalle
+ * entre desde ahí (ver `EntradaDesdeOrigen`).
  */
 export function PressableScale({
   style,
-  scaleTo = 0.97,
+  scaleTo = escala.presionar,
+  origen = false,
   onPressIn,
   onPressOut,
   ...props
-}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; scaleTo?: number }) {
-  const reduced = useReducedMotion()
+}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; scaleTo?: number; origen?: boolean }) {
+  const { reducir, spring } = useMotionPreference()
+  const ref = useRef<{ measureInWindow: (cb: (x: number, y: number, width: number, height: number) => void) => void }>(null)
   const scale = useSharedValue(1)
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
 
   return (
     <AnimatedPressable
       {...props}
+      ref={ref as never}
       onPressIn={(e) => {
-        if (!reduced) scale.set(withTiming(scaleTo, { duration: 120, easing: EASE }))
+        if (!reducir) scale.set(withSpring(scaleTo, spring('firme')))
+        if (origen) ref.current?.measureInWindow((x, y, width, height) => registrarOrigen({ x, y, width, height }))
         onPressIn?.(e)
       }}
       onPressOut={(e) => {
-        if (!reduced) scale.set(withTiming(1, { duration: 200, easing: EASE }))
+        if (!reducir) scale.set(withSpring(1, spring('firme')))
         onPressOut?.(e)
       }}
       style={[style, animated]}

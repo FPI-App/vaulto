@@ -4,18 +4,20 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 /**
  * Preferencias de la app, locales al dispositivo (no se sincronizan).
  * Para añadir una: agrégala a `Preferencias` y a `PREFERENCIAS_POR_DEFECTO`.
- * Se prevé `reducirAnimaciones` (#61).
  */
 export interface Preferencias {
   /** Color dinámico del sistema (Material You, Android 12+). */
   colorDinamico: boolean
   /** Hápticos semánticos (#62). */
   vibracion: boolean
+  /** Solo fundidos: sin desplazamiento, escala ni rebote (#61). Se suma a «reducir movimiento» del sistema. */
+  reducirAnimaciones: boolean
 }
 
 export const PREFERENCIAS_POR_DEFECTO: Preferencias = {
   colorDinamico: false,
   vibracion: true,
+  reducirAnimaciones: false,
 }
 
 export const CLAVE_PREFERENCIAS = 'vaulto.preferencias.v1'

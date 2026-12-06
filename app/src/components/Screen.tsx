@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 
 import { useTheme } from '@/theme'
+import { EntradaDesdeOrigen } from './motion/EntradaDesdeOrigen'
 import { Text } from './Text'
 
 /**
@@ -18,6 +19,7 @@ export function Screen({
   headerRight,
   scroll = false,
   tabBar = false,
+  desdeOrigen = false,
 }: {
   children: ReactNode
   edges?: Edge[]
@@ -28,6 +30,8 @@ export function Screen({
   scroll?: boolean
   /** La pantalla vive bajo la tab bar: reserva su alto al final. */
   tabBar?: boolean
+  /** Detalle al que se llega desde una fila: entra desde donde se tocó (ver `EntradaDesdeOrigen`). */
+  desdeOrigen?: boolean
 }) {
   const theme = useTheme()
   const tabBarClearance = theme.component.screen.tabBarClearance
@@ -48,11 +52,8 @@ export function Screen({
   ) : null
   const padding = padded && { paddingHorizontal: theme.layout.screenPadding + theme.space.xs }
 
-  return (
-    <SafeAreaView
-      edges={tabBar ? edges.filter((e) => e !== 'bottom') : edges}
-      style={[styles.root, { backgroundColor: theme.colors.bg }]}
-    >
+  const contenido = (
+    <>
       {scroll ? (
         <ScrollView
           style={styles.content}
@@ -69,6 +70,15 @@ export function Screen({
           {children}
         </View>
       )}
+    </>
+  )
+
+  return (
+    <SafeAreaView
+      edges={tabBar ? edges.filter((e) => e !== 'bottom') : edges}
+      style={[styles.root, { backgroundColor: theme.colors.bg }]}
+    >
+      {desdeOrigen ? <EntradaDesdeOrigen>{contenido}</EntradaDesdeOrigen> : contenido}
     </SafeAreaView>
   )
 }

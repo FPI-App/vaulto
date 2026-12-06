@@ -16,6 +16,8 @@ import { IconButton } from '@/components/IconButton'
 import { EmptyState } from '@/components/EmptyState'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
+import { Entrada } from '@/components/motion/Entrada'
+import { CargandoLista } from '@/components/motion/Skeleton'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
@@ -76,21 +78,25 @@ export function CuentasScreen() {
       </View>
 
       {cuentas.length > 0 ? (
-        <Card style={{ gap: theme.space.sm, marginBottom: theme.space['2xl'] }}>
+        <Entrada style={{ marginBottom: theme.space['2xl'] }}>
+        <Card style={{ gap: theme.space.sm }}>
           <Text variant="label" tone="muted">
             Disponible total
           </Text>
-          <Amount value={totalDisponible} variant="display" adjustsFontSizeToFit />
+          <Amount value={totalDisponible} variant="display" adjustsFontSizeToFit animado />
           <Text variant="caption" tone="muted">
             {activas.length === 0
               ? 'Sin cuentas activas'
               : `En ${activas.length} ${activas.length === 1 ? 'cuenta activa' : 'cuentas activas'}`}
           </Text>
         </Card>
+        </Entrada>
       ) : null}
 
       {cuentas.length === 0 ? (
-        cargando ? null : (
+        cargando ? (
+          <CargandoLista filas={3} etiqueta="Cargando cuentas" />
+        ) : (
           <View style={styles.vacio}>
             <EmptyState
               icon={Landmark}
@@ -103,6 +109,7 @@ export function CuentasScreen() {
       ) : null}
 
       {activas.length > 0 ? (
+        <Entrada indice={1}>
         <Card padded={false} style={{ paddingHorizontal: theme.space.lg }}>
           {activas.map((c, i) => (
             <FilaCuenta
@@ -113,6 +120,7 @@ export function CuentasScreen() {
             />
           ))}
         </Card>
+        </Entrada>
       ) : null}
 
       {archivadas.length > 0 ? (
