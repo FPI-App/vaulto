@@ -21,12 +21,12 @@ import { Chips } from '@/components/Chips'
 import { EmptyState } from '@/components/EmptyState'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
-import { Screen, TAB_BAR_CLEARANCE } from '@/components/Screen'
+import { Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { useCategorias } from '@/features/categorias/data/useCategorias'
 import { useCuentas } from '@/features/cuentas/data/useCuentas'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
-import { useTheme } from '@/theme'
+import { component, layout, useTheme } from '@/theme'
 
 import { useMovimientos, useResumenMovimientos, type MovimientoListado } from './data/useMovimientos'
 import { claveDia, etiquetaDia, parseFecha } from './fechas'
@@ -92,7 +92,7 @@ export function MovimientosScreen() {
         keyExtractor={(s) => s.clave}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE }}
+        contentContainerStyle={{ paddingBottom: theme.component.screen.tabBarClearance }}
         ListHeaderComponent={
           <View style={{ marginBottom: theme.space.sm }}>
             <View style={{ gap: theme.space.sm, marginBottom: theme.space.lg }}>
@@ -316,8 +316,8 @@ function agruparPorDia(movs: MovimientoListado[]): SeccionDia[] {
 }
 
 const styles = StyleSheet.create({
-  masFiltros: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
+  masFiltros: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: layout.minTouchTarget, alignSelf: 'flex-start' },
   resumen: { flexDirection: 'row', gap: 12 },
   total: { flex: 1, gap: 2 },
-  emptyWrap: { minHeight: 320, flexDirection: 'row' },
+  emptyWrap: { minHeight: component.vacio.minHeightCompacto, flexDirection: 'row' },
 })

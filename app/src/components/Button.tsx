@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { ActivityIndicator, StyleSheet } from 'react-native'
 
-import { onBrand, useTheme } from '@/theme'
+import { useTheme } from '@/theme'
 import { PressableScale } from './PressableScale'
 import { Text } from './Text'
 
@@ -38,22 +38,22 @@ export function Button({
       style={[
         styles.base,
         {
-          minHeight: size === 'lg' ? 52 : theme.layout.minTouchTarget,
-          borderRadius: theme.radius.md,
+          minHeight: size === 'lg' ? theme.component.button.heightLg : theme.component.button.heightMd,
+          borderRadius: theme.radius.full,
           backgroundColor: bg,
           borderColor: border,
           borderWidth: border === 'transparent' ? 0 : 1,
           opacity: isDisabled ? 0.5 : 1,
-          gap: theme.space.sm,
+          gap: theme.component.button.gap,
+          paddingHorizontal: theme.component.button.paddingX,
         },
-        variant === 'primary' && !isDisabled && theme.shadow.sm,
       ]}
     >
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
         <>
-          {Icon ? <Icon size={18} color={fg} strokeWidth={2} /> : null}
+          {Icon ? <Icon size={theme.component.button.iconSize} color={fg} strokeWidth={2} /> : null}
           <Text variant="bodyLg" style={{ color: fg, fontFamily: theme.typography.fonts.semibold }}>
             {label}
           </Text>
@@ -66,9 +66,9 @@ export function Button({
 function colors(theme: ReturnType<typeof useTheme>, variant: ButtonVariant) {
   switch (variant) {
     case 'primary':
-      return { bg: theme.colors.brand[600], fg: onBrand.text, border: 'transparent' }
+      return { bg: theme.colors.primary, fg: theme.colors.onPrimary, border: 'transparent' }
     case 'secondary':
-      return { bg: theme.colors.surface, fg: theme.colors.text, border: theme.colors.border }
+      return { bg: theme.colors.secondary, fg: theme.colors.onSecondary, border: theme.colors.border }
     case 'danger':
       return { bg: 'transparent', fg: theme.colors.financial.expense, border: theme.colors.border }
     default:
@@ -81,6 +81,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
   },
 })

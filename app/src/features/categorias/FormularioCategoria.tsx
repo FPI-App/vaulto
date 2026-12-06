@@ -15,7 +15,7 @@ import { CategoriaIcon } from '@/components/CategoriaIcon'
 import { Field } from '@/components/Field'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
-import { useTheme } from '@/theme'
+import { onBrand, useTheme } from '@/theme'
 
 import type { DatosCategoria } from './data/categoriasRepo'
 import { showAlert } from '@/lib/ui/alert'
@@ -60,6 +60,14 @@ const NOMBRE_COLOR: Record<(typeof COLORES_CATEGORIA)[number], string> = {
   '#64748B': 'Gris',
 }
 
+/**
+ * Tonos del catálogo que se confunden con ingreso (verde) y gasto (rojo), los
+ * colores del dinero. No se ofrecen en categorías nuevas; si una categoría ya
+ * lo tiene (p. ej. las sugeridas), se sigue mostrando para poder conservarlo.
+ * El catálogo compartido no cambia: validar y guardar colores sigue igual.
+ */
+const COLORES_QUE_CHOCAN_CON_DINERO: readonly string[] = ['#DC2626', '#16A34A']
+
 export interface ValoresInicialesCategoria {
   nombre?: string
   icono?: IconoCategoria
@@ -86,6 +94,7 @@ export function FormularioCategoria({
   const [nombre, setNombre] = useState(inicial?.nombre ?? '')
   const [icono, setIcono] = useState<IconoCategoria>(inicial?.icono ?? 'ellipsis')
   const [color, setColor] = useState<string>(inicial?.color ?? COLORES_CATEGORIA[6])
+  const colores = COLORES_CATEGORIA.filter((hex) => !COLORES_QUE_CHOCAN_CON_DINERO.includes(hex) || hex === inicial?.color)
 
   function submit() {
     const nombreLimpio = nombre.trim()
@@ -172,7 +181,7 @@ export function FormularioCategoria({
         Color
       </Text>
       <View style={[styles.grid, { marginBottom: theme.space.xl }]}>
-        {COLORES_CATEGORIA.map((hex) => {
+        {colores.map((hex) => {
           const activo = hex === color
           return (
             <Pressable
@@ -191,8 +200,16 @@ export function FormularioCategoria({
                 },
               ]}
             >
-              <View style={[styles.muestra, { backgroundColor: hex }]}>
-                {activo ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
+              <View style={[
+                  styles.muestra,
+                  {
+                    width: theme.component.swatch.size,
+                    height: theme.component.swatch.size,
+                    borderRadius: theme.radius.full,
+                    backgroundColor: hex,
+                  },
+                ]}>
+                {activo ? <Check size={theme.component.swatch.check} color={onBrand.text} strokeWidth={3} /> : null}
               </View>
             </Pressable>
           )
@@ -208,6 +225,6 @@ const styles = StyleSheet.create({
   preview: { alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   celda: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
-  muestra: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  muestra: { alignItems: 'center', justifyContent: 'center' },
   etiqueta: { marginBottom: 8 },
 })

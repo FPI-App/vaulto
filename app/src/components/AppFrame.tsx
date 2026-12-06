@@ -32,7 +32,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
             backgroundColor: theme.colors.bg,
             borderColor: theme.colors.border,
           },
-          theme.shadow.lg,
+          theme.shadow.sheet,
         ]}
       >
         {children}

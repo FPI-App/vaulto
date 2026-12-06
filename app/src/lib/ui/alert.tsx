@@ -56,7 +56,7 @@ export function AlertHost() {
 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={() => close(cancel)}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: theme.colors.overlay }]}>
         <Pressable
           accessibilityLabel="Cerrar diálogo"
           style={StyleSheet.absoluteFill}
@@ -68,7 +68,7 @@ export function AlertHost() {
           style={[
             styles.card,
             { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radius.lg },
-            theme.shadow.lg,
+            theme.shadow.sheet,
           ]}
         >
           <Text variant="h3" heading={2}>
@@ -103,7 +103,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: 'rgba(6,9,15,0.55)',
     // Solo web: el velo difumina lo de atrás (§6.1, modales).
     ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as object) : null),
   },

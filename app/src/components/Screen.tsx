@@ -5,9 +5,6 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useTheme } from '@/theme'
 import { Text } from './Text'
 
-/** Espacio inferior para que el contenido no quede bajo la tab bar flotante. */
-export const TAB_BAR_CLEARANCE = 112
-
 /**
  * Contenedor base de pantalla: fondo del tema, padding lateral de marca (16) y,
  * opcionalmente, cabecera con título grande y scroll.
@@ -33,6 +30,7 @@ export function Screen({
   tabBar?: boolean
 }) {
   const theme = useTheme()
+  const tabBarClearance = theme.component.screen.tabBarClearance
   const header = title ? (
     <View style={[styles.header, { paddingTop: theme.space.lg, paddingBottom: theme.space.xl }]}>
       <View style={{ flex: 1 }}>
@@ -40,7 +38,7 @@ export function Screen({
           {title}
         </Text>
         {subtitle ? (
-          <Text tone="muted" style={{ marginTop: 4 }}>
+          <Text tone="muted" style={{ marginTop: theme.space.xs }}>
             {subtitle}
           </Text>
         ) : null}
@@ -48,7 +46,7 @@ export function Screen({
       {headerRight}
     </View>
   ) : null
-  const padding = padded && { paddingHorizontal: theme.layout.screenPadding + 4 }
+  const padding = padded && { paddingHorizontal: theme.layout.screenPadding + theme.space.xs }
 
   return (
     <SafeAreaView
@@ -58,7 +56,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           style={styles.content}
-          contentContainerStyle={[padding, { paddingBottom: tabBar ? TAB_BAR_CLEARANCE : theme.space['3xl'] }]}
+          contentContainerStyle={[padding, { paddingBottom: tabBar ? tabBarClearance : theme.space['3xl'] }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -66,7 +64,7 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, padding, tabBar && { paddingBottom: TAB_BAR_CLEARANCE - 24 }]}>
+        <View style={[styles.content, padding, tabBar && { paddingBottom: tabBarClearance - theme.space['2xl'] }]}>
           {header}
           {children}
         </View>

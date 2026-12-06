@@ -48,7 +48,8 @@ export function CategoriaPicker({
                 styles.celda,
                 {
                   borderRadius: theme.radius.md,
-                  borderColor: activa ? (c.color ?? theme.colors.brand[600]) : 'transparent',
+                  minHeight: theme.component.categoriaCelda.minHeight,
+                  borderColor: activa ? (c.color ?? theme.colors.primary) : 'transparent',
                   backgroundColor: activa ? theme.colors.surface2 : 'transparent',
                   opacity: pressed ? 0.7 : 1,
                 },
@@ -84,5 +85,5 @@ export function CategoriaPicker({
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
   // Tres columnas: con cinco, «Entretenimiento» y «Restaurantes» quedaban cortados.
-  celda: { width: '33.333%', minHeight: 84, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 4, borderWidth: 2 },
+  celda: { width: '33.333%', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 4, borderWidth: 2 },
 })

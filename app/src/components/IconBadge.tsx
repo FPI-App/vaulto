@@ -7,7 +7,7 @@ import { useTheme } from '@/theme'
 export function IconBadge({
   icon: Icon,
   color,
-  size = 40,
+  size,
 }: {
   icon: LucideIcon
   color?: string
@@ -15,18 +15,21 @@ export function IconBadge({
 }) {
   const theme = useTheme()
   const tint = color ?? theme.colors.actionText
+  const lado = size ?? theme.component.iconBadge.size
+  // El color dinámico del sistema es opaco (no es hex): no admite alfa y se usa el fondo suave del tema.
+  const fondo = /^#[0-9a-f]{6}$/i.test(String(tint)) ? withAlpha(tint, theme.mode === 'dark' ? 0.16 : 0.1) : theme.colors.brandSoft
   return (
     <View
       style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
+        width: lado,
+        height: lado,
+        borderRadius: theme.radius.full,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: withAlpha(tint, theme.mode === 'dark' ? 0.16 : 0.1),
+        backgroundColor: fondo,
       }}
     >
-      <Icon size={Math.round(size * 0.5)} color={tint} strokeWidth={1.9} />
+      <Icon size={Math.round(lado * 0.5)} color={tint} strokeWidth={1.9} />
     </View>
   )
 }

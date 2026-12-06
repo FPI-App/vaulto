@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 
-import { useTheme } from '@/theme'
+import { onBrand, useTheme } from '@/theme'
 import { Text } from './Text'
 
 /**
@@ -21,7 +21,7 @@ export function LogoMark({ size = 40 }: { size?: number }) {
       <Rect x="0" y="0" width="48" height="48" rx="14" fill="url(#vaulto-g)" />
       <Path
         d="M13 15.5 L24 33 L35 15.5"
-        stroke="#FFFFFF"
+        stroke={onBrand.text}
         strokeWidth={4.4}
         strokeLinecap="round"
         strokeLinejoin="round"
