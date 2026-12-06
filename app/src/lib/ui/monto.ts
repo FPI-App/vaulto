@@ -84,8 +84,8 @@ export function montoParaGuardar(digitos: string, inicial?: string | null): stri
   return digitos
 }
 
-/** Lectura para lector de pantalla: «1.250.000 pesos». */
+/** Lectura para lector de pantalla: «1 peso», «1.250.000 pesos». */
 export function lecturaMonto(digitos: string): string {
   if (!digitos) return 'Sin monto'
-  return `${digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.')} pesos`
+  return `${digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.')} ${digitos === '1' ? 'peso' : 'pesos'}`
 }

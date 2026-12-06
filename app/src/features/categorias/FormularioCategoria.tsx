@@ -1,6 +1,6 @@
 // Formulario de crear/editar categoría. Igual que FormularioCuenta: no sabe de
 // navegación ni de DB, entrega `DatosCategoria` validados vía onSubmit.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Check from 'lucide-react-native/icons/check'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import {
@@ -19,6 +19,7 @@ import { Text } from '@/components/Text'
 import { onBrand, useTheme } from '@/theme'
 
 import type { DatosCategoria } from './data/categoriasRepo'
+import { hayCambios } from '@/lib/ui/cambios'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
@@ -82,6 +83,7 @@ export function FormularioCategoria({
   guardando,
   ctaLabel,
   onSubmit,
+  onCambios,
 }: {
   tipo: TipoCategoria
   /** Solo al crear: una categoría con movimientos no puede cambiar de tipo. */
@@ -90,6 +92,8 @@ export function FormularioCategoria({
   guardando: boolean
   ctaLabel: string
   onSubmit: (datos: DatosCategoria) => void
+  /** Avisa si hay cambios sin guardar (para confirmar al descartar). */
+  onCambios?: (hay: boolean) => void
 }) {
   const theme = useTheme()
   const [nombre, setNombre] = useState(inicial?.nombre ?? '')
@@ -99,6 +103,13 @@ export function FormularioCategoria({
     inicial?.color && (COLORES_CATEGORIA_LEGADO as readonly string[]).includes(inicial.color)
       ? [...COLORES_CATEGORIA, inicial.color]
       : COLORES_CATEGORIA
+
+  const [base] = useState(() => ({ nombre: inicial?.nombre ?? '', icono: inicial?.icono ?? 'ellipsis', color: inicial?.color ?? COLORES_CATEGORIA[5] }))
+  const sucio = hayCambios({ nombre, icono, color }, base)
+  useEffect(() => {
+    onCambios?.(sucio)
+    return () => onCambios?.(false)
+  }, [sucio, onCambios])
 
   function submit() {
     const nombreLimpio = nombre.trim()

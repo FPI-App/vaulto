@@ -27,11 +27,13 @@ import { useDeuda } from '@/features/deudas/data/useDeudas'
 import { useTheme } from '@/theme'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function DeudaDetalleScreen() {
   const theme = useTheme()
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { deuda, abonos, cargando, error, espacioId } = useDeuda(id)
@@ -39,12 +41,18 @@ export default function DeudaDetalleScreen() {
   const [abono, setAbono] = useState('')
   const [notaAbono, setNotaAbono] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [formSucio, setFormSucio] = useState(false)
   const { mostrar } = useSnackbar()
   const submitting = useRef(false)
   // Celebra solo la transición a «saldada» mientras la pantalla está abierta, no al abrir una deuda ya saldada.
   const estadoPrevio = useRef(deuda?.estado)
   const [celebrando, setCelebrando] = useState(false)
   const estadoActual = deuda?.estado
+  // Cambios sin guardar: el formulario de edición o un abono a medio escribir.
+  const sucio = formSucio || abono !== '' || notaAbono.trim() !== ''
+  useEffect(() => {
+    marcarCambios(sucio)
+  }, [sucio, marcarCambios])
   useEffect(() => {
     if (estadoPrevio.current && estadoPrevio.current !== 'saldada' && estadoActual === 'saldada') setCelebrando(true)
     estadoPrevio.current = estadoActual
@@ -114,6 +122,7 @@ export default function DeudaDetalleScreen() {
         eliminarDeuda(db, espacioActual, deudaActual.id)
           .then(() => {
             haptics.deshacer()
+            marcarGuardado()
             router.back()
             // Deshacer es real: el borrado es lógico (deleted_at); sus abonos no se tocan y restaurarDeuda lo revierte.
             mostrar({
@@ -148,6 +157,7 @@ export default function DeudaDetalleScreen() {
       <ModalHeader title={editando && deuda.estado !== 'conflicto' ? 'Editar deuda' : 'Detalle de deuda'} onClose={() => router.back()} />
       {editando && deuda.estado !== 'conflicto' ? (
         <FormularioDeuda
+          onCambios={setFormSucio}
           inicial={{ ...deuda, monto_inicial: formatMontoInput(deuda.monto_inicial) }}
           guardando={guardando}
           ctaLabel="Guardar cambios"

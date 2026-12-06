@@ -1,7 +1,7 @@
 // Formulario compartido de crear/editar cuenta. No sabe de navegación ni de DB:
 // recibe datos iniciales y entrega `DatosCuenta` validados vía onSubmit. Así lo
 // reutilizan la pantalla "nueva" y la de edición sin duplicar validación.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { normalizarMontoInput, type TipoCuenta } from '@vaulto/shared'
 
@@ -14,6 +14,7 @@ import { useTheme } from '@/theme'
 
 import type { DatosCuenta } from './data/cuentasRepo'
 import { haptics } from '@/lib/haptics'
+import { hayCambios } from '@/lib/ui/cambios'
 import { showAlert } from '@/lib/ui/alert'
 import { montoParaGuardar, separarEntradaInicial } from '@/lib/ui/monto'
 
@@ -30,11 +31,14 @@ export function FormularioCuenta({
   guardando,
   ctaLabel,
   onSubmit,
+  onCambios,
 }: {
   inicial?: ValoresIniciales
   guardando: boolean
   ctaLabel: string
   onSubmit: (datos: DatosCuenta) => void
+  /** Avisa si hay cambios sin guardar (para confirmar al descartar). */
+  onCambios?: (hay: boolean) => void
 }) {
   const theme = useTheme()
   const [nombre, setNombre] = useState(inicial?.nombre ?? '')
@@ -42,6 +46,13 @@ export function FormularioCuenta({
   const [banco, setBanco] = useState(inicial?.banco ?? '')
   // Solo dígitos (pesos enteros); los centavos de una cuenta existente se conservan si no se toca el saldo.
   const [saldoDigitos, setSaldoDigitos] = useState(() => separarEntradaInicial(inicial?.saldoInicialTexto).digitos)
+
+  const [base] = useState(() => ({ nombre: inicial?.nombre ?? '', tipo: inicial?.tipo ?? 'banco', banco: inicial?.banco ?? '', saldo: separarEntradaInicial(inicial?.saldoInicialTexto).digitos }))
+  const sucio = hayCambios({ nombre, tipo, banco, saldo: saldoDigitos }, base)
+  useEffect(() => {
+    onCambios?.(sucio)
+    return () => onCambios?.(false)
+  }, [sucio, onCambios])
 
   function submit() {
     const nombreLimpio = nombre.trim()

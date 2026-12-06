@@ -9,9 +9,11 @@ import { FormularioCuenta } from '@/features/cuentas/FormularioCuenta'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 
 export default function NuevaCuentaScreen() {
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { espacioId } = useEspacioActual()
   const [guardando, setGuardando] = useState(false)
@@ -29,6 +31,7 @@ export default function NuevaCuentaScreen() {
     crearCuenta(db, espacioId, datos)
       .then(() => {
         haptics.confirmar()
+        marcarGuardado()
         router.back()
       })
       .catch(() => {
@@ -44,7 +47,7 @@ export default function NuevaCuentaScreen() {
   return (
     <Screen>
       <ModalHeader title="Nueva cuenta" onClose={() => router.back()} />
-      <FormularioCuenta guardando={guardando} ctaLabel="Crear cuenta" onSubmit={onSubmit} />
+      <FormularioCuenta onCambios={marcarCambios} guardando={guardando} ctaLabel="Crear cuenta" onSubmit={onSubmit} />
     </Screen>
   )
 }

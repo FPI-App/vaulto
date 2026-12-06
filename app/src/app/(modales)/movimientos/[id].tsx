@@ -26,11 +26,13 @@ import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function EditarMovimientoScreen() {
   const theme = useTheme()
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { espacioId } = useEspacioActual()
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -44,6 +46,7 @@ export default function EditarMovimientoScreen() {
     actualizarMovimiento(db, espacioId, id, datos)
       .then(() => {
         haptics.confirmar()
+        marcarGuardado()
         router.back()
       })
       .catch((e) => {
@@ -63,6 +66,7 @@ export default function EditarMovimientoScreen() {
         eliminarMovimiento(db, espacioId, id)
           .then(() => {
             haptics.deshacer()
+            marcarGuardado()
             router.back()
             // Deshacer es real: el borrado es lógico (deleted_at) y restaurarMovimiento lo revierte.
             mostrar({
@@ -119,6 +123,7 @@ export default function EditarMovimientoScreen() {
       ) : (
         <>
           <FormularioMovimiento
+            onCambios={marcarCambios}
             espacioId={espacioId}
             guardando={guardando}
             ctaLabel="Guardar cambios"

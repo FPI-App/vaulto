@@ -23,11 +23,13 @@ import { haptics } from '@/lib/haptics'
 import { confirmar } from '@/components/DialogoConfirmacion'
 import { useSnackbar } from '@/components/Snackbar'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function EditarCategoriaScreen() {
   const theme = useTheme()
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { espacioId } = useEspacioActual()
@@ -40,7 +42,7 @@ export default function EditarCategoriaScreen() {
     if (!espacioId || !categoria || pendiente.current) return
     pendiente.current = true
     setGuardando(true)
-    try { await operacion(); if (eliminar) haptics.deshacer(); else haptics.confirmar(); router.back(); alExito?.() } catch (e) {
+    try { await operacion(); if (eliminar) haptics.deshacer(); else haptics.confirmar(); marcarGuardado(); router.back(); alExito?.() } catch (e) {
       haptics.error()
       showAlert('No se pudo guardar', mensajeError(e, { accion: 'guardar la categoría' }))
     } finally { pendiente.current = false; setGuardando(false) }
@@ -92,6 +94,7 @@ export default function EditarCategoriaScreen() {
       ) : (
         <>
           <FormularioCategoria
+            onCambios={marcarCambios}
             key={`${espacioId}:${id}`}
             tipo={categoria.tipo}
             guardando={guardando}

@@ -15,6 +15,7 @@ import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { useMotionPreference } from '@/lib/motion/useMotionPreference'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 import { mensajeError } from '@/lib/ui/mensajeError'
 import { useTheme } from '@/theme'
 import { timings } from '@/theme/motion'
@@ -22,6 +23,7 @@ import { withAlpha } from '@/components/IconBadge'
 
 export default function NuevoMovimientoScreen() {
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { espacioId } = useEspacioActual()
   const theme = useTheme()
@@ -37,11 +39,12 @@ export default function NuevoMovimientoScreen() {
   useEffect(() => {
     if (!guardado) return
     const id = setTimeout(() => {
+      marcarGuardado()
       router.back()
       if (resumen.current) mostrar({ mensaje: resumen.current })
     }, reducir ? timings.base + 100 : DURACION_CHECK + 200)
     return () => clearTimeout(id)
-  }, [guardado, reducir, router, mostrar])
+  }, [guardado, reducir, router, mostrar, marcarGuardado])
 
   function onSubmit(datos: DatosMovimiento) {
     if (!espacioId) {
@@ -67,7 +70,7 @@ export default function NuevoMovimientoScreen() {
   return (
     <Screen>
       <ModalHeader title="Nuevo movimiento" onClose={() => router.back()} />
-      <FormularioMovimiento espacioId={espacioId} guardando={guardando} ctaLabel="Guardar" onSubmit={onSubmit} />
+      <FormularioMovimiento onCambios={marcarCambios} espacioId={espacioId} guardando={guardando} ctaLabel="Guardar" onSubmit={onSubmit} />
       {guardado ? (
         <Animated.View
           accessibilityLabel="Movimiento guardado"

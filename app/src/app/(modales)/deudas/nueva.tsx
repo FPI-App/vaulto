@@ -9,10 +9,12 @@ import { crearDeuda, type DatosDeuda } from '@/features/deudas/data/deudasRepo'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function NuevaDeudaScreen() {
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { espacioId } = useEspacioActual()
   const [guardando, setGuardando] = useState(false)
@@ -27,6 +29,7 @@ export default function NuevaDeudaScreen() {
     try {
       await crearDeuda(db, espacioId, datos)
       haptics.confirmar()
+      marcarGuardado()
       router.back()
     } catch (error) {
       haptics.error()
@@ -38,7 +41,7 @@ export default function NuevaDeudaScreen() {
   return (
     <Screen>
       <ModalHeader title="Nueva deuda" onClose={() => router.back()} />
-      <FormularioDeuda guardando={guardando} ctaLabel="Crear deuda" onSubmit={guardar} />
+      <FormularioDeuda onCambios={marcarCambios} guardando={guardando} ctaLabel="Crear deuda" onSubmit={guardar} />
     </Screen>
   )
 }

@@ -11,9 +11,11 @@ import { FormularioCategoria } from '@/features/categorias/FormularioCategoria'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { useConfirmarDescarte } from '@/lib/ui/useConfirmarDescarte'
 
 export default function NuevaCategoriaScreen() {
   const router = useRouter()
+  const { marcarCambios, marcarGuardado } = useConfirmarDescarte()
   const db = usePowerSync()
   const { espacioId } = useEspacioActual()
   const params = useLocalSearchParams<{ tipo?: string }>()
@@ -33,6 +35,7 @@ export default function NuevaCategoriaScreen() {
     crearCategoria(db, espacioId, tipo, datos)
       .then(() => {
         haptics.confirmar()
+        marcarGuardado()
         router.back()
       })
       .catch(() => {
@@ -49,6 +52,7 @@ export default function NuevaCategoriaScreen() {
     <Screen>
       <ModalHeader title="Nueva categoría" onClose={() => router.back()} />
       <FormularioCategoria
+        onCambios={marcarCambios}
         tipo={tipo}
         onCambiarTipo={setTipo}
         guardando={guardando}

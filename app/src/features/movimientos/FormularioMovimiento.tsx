@@ -2,7 +2,7 @@
 // DB: valida con el dominio de @vaulto/shared y entrega `DatosMovimiento`.
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Wallet from 'lucide-react-native/icons/wallet'
 import { Platform, ScrollView, StyleSheet, View } from 'react-native'
 import {
@@ -31,6 +31,7 @@ import { useTheme } from '@/theme'
 import type { DatosMovimiento } from './data/movimientosRepo'
 import { claveDia, etiquetaDia } from './fechas'
 import { haptics } from '@/lib/haptics'
+import { hayCambios } from '@/lib/ui/cambios'
 import { showAlert } from '@/lib/ui/alert'
 import { montoParaGuardar, separarEntradaInicial } from '@/lib/ui/monto'
 
@@ -59,12 +60,15 @@ export function FormularioMovimiento({
   guardando,
   ctaLabel,
   onSubmit,
+  onCambios,
 }: {
   espacioId: string | null
   inicial?: ValoresInicialesMovimiento
   guardando: boolean
   ctaLabel: string
   onSubmit: (datos: DatosMovimiento) => void
+  /** Avisa si hay cambios sin guardar (para confirmar al descartar). */
+  onCambios?: (hay: boolean) => void
 }) {
   const theme = useTheme()
   const router = useRouter()
@@ -82,6 +86,24 @@ export function FormularioMovimiento({
   const [fecha, setFecha] = useState<Date>(inicial?.fecha ?? new Date())
   const [verCalendarioIOS, setVerCalendarioIOS] = useState(false)
   const [nota, setNota] = useState(inicial?.nota ?? '')
+
+  const [base] = useState(() => ({
+    tipo: inicial?.tipo ?? 'egreso',
+    monto: separarEntradaInicial(inicial?.montoTexto).digitos,
+    cuenta: inicial?.cuenta_id ?? null,
+    destino: inicial?.cuenta_destino_id ?? null,
+    categoria: inicial?.categoria_id ?? null,
+    dia: claveDia(inicial?.fecha ?? new Date()),
+    nota: inicial?.nota ?? '',
+  }))
+  const sucio = hayCambios(
+    { tipo, monto: montoDigitos, cuenta: cuentaId, destino: destinoId, categoria: categoriaId, dia: claveDia(fecha), nota },
+    base,
+  )
+  useEffect(() => {
+    onCambios?.(sucio)
+    return () => onCambios?.(false)
+  }, [sucio, onCambios])
 
   // Elegibles: cuentas activas + las que el movimiento ya tenía (pueden estar archivadas).
   const cuentasElegibles = useMemo(
