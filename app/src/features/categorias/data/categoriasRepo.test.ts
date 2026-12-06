@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { CATEGORIAS_POR_DEFECTO, idCategoriaSugerida } from '@vaulto/shared/domain'
+import { CATEGORIAS_POR_DEFECTO, COLORES_ANTERIORES_SUGERIDAS, COLORES_CATEGORIA, COLORES_CATEGORIA_LEGADO, esColorCategoriaValido, idCategoriaSugerida } from '@vaulto/shared/domain'
 import { testDatabase } from '@/test/sqlite'
 import { isCategorySeedIntent } from '@/lib/sync/CategorySeedIntent'
-import { crearCategoria, actualizarCategoria, eliminarCategoria, restaurarCategoria, sembrarCategoriasPorDefecto, type DatosCategoria } from './categoriasRepo'
+import { crearCategoria, actualizarCategoria, eliminarCategoria, restaurarCategoria, sembrarCategoriasPorDefecto, migrarColoresCategoria, type DatosCategoria } from './categoriasRepo'
 import { SELECT_CATEGORIA, SELECT_CATEGORIA_HISTORICA, SELECT_CATEGORIAS } from './categoriasQueries'
 
 let fixture: ReturnType<typeof testDatabase>
 const propio = '81000000-0000-4000-8000-000000000001'
 const ajeno = '81000000-0000-4000-8000-000000000002'
-const datos: DatosCategoria = { nombre: ' Mercado ', icono: 'shopping-cart', color: '#DC2626' }
+const datos: DatosCategoria = { nombre: ' Mercado ', icono: 'shopping-cart', color: '#2563EB' }
 beforeEach(() => {
   fixture = testDatabase()
   fixture.sqlite.exec(`CREATE TABLE categoria (id TEXT PRIMARY KEY, espacio_id TEXT, nombre TEXT,
@@ -90,4 +90,62 @@ it('restaurarCategoria deshace la eliminación solo en su espacio', async () => 
   await restaurarCategoria(fixture.db, propio, id)
   expect(await fixture.queries.getOptional(SELECT_CATEGORIA, [id, propio])).toMatchObject({ nombre: 'Mercado' })
   await expect(restaurarCategoria(fixture.db, propio, id)).rejects.toThrow('restaurar')
+})
+
+async function colorDe(id: string): Promise<string | undefined> {
+  return (await fixture.queries.getOptional<{ color: string }>('SELECT color FROM categoria WHERE id = ?', [id]))?.color
+}
+async function ponerColoresAnteriores(espacio: string) {
+  for (const c of CATEGORIAS_POR_DEFECTO) {
+    await fixture.db.execute('UPDATE categoria SET color = ? WHERE id = ?', [COLORES_ANTERIORES_SUGERIDAS[c.slug], idCategoriaSugerida(espacio, c.slug)])
+  }
+}
+
+it('migrarColores: sugerida sin editar pasa al color nuevo de su slug', async () => {
+  await sembrarCategoriasPorDefecto(fixture.db, propio)
+  await ponerColoresAnteriores(propio)
+  const n = await migrarColoresCategoria(fixture.db, propio)
+  expect(n).toBe(CATEGORIAS_POR_DEFECTO.filter((c) => COLORES_ANTERIORES_SUGERIDAS[c.slug] !== c.color).length)
+  for (const c of CATEGORIAS_POR_DEFECTO) expect(await colorDe(idCategoriaSugerida(propio, c.slug))).toBe(c.color)
+})
+it('migrarColores: sugerida editada con otro color de la paleta no se toca', async () => {
+  await sembrarCategoriasPorDefecto(fixture.db, propio)
+  await ponerColoresAnteriores(propio)
+  const id = idCategoriaSugerida(propio, 'egreso/salud')
+  await fixture.db.execute('UPDATE categoria SET color = ? WHERE id = ?', ['#2563EB', id])
+  await migrarColoresCategoria(fixture.db, propio)
+  expect(await colorDe(id)).toBe('#2563EB')
+})
+it('migrarColores: personalizada con color legado se mapea por color', async () => {
+  const mapa: Record<string, string> = { '#DC2626': '#C026D3', '#16A34A': '#A16207', '#8B5CF6': '#4363D8', '#0891B2': '#0284C7', '#0D9488': '#0284C7', '#B45309': '#9A5B34' }
+  for (const [viejo, nuevo] of Object.entries(mapa)) {
+    const id = await crearCategoria(fixture.db, propio, 'egreso', { ...datos, color: viejo })
+    await migrarColoresCategoria(fixture.db, propio)
+    expect(await colorDe(id)).toBe(nuevo)
+  }
+})
+it('migrarColores: segunda ejecución devuelve 0 y no escribe', async () => {
+  await sembrarCategoriasPorDefecto(fixture.db, propio)
+  await ponerColoresAnteriores(propio)
+  expect(await migrarColoresCategoria(fixture.db, propio)).toBeGreaterThan(0)
+  const antes = await fixture.queries.getAll('SELECT id, color, updated_at FROM categoria ORDER BY id')
+  fixture.sqlite.exec("CREATE TRIGGER no_escribir BEFORE UPDATE ON categoria BEGIN SELECT RAISE(ABORT, 'escritura'); END")
+  expect(await migrarColoresCategoria(fixture.db, propio)).toBe(0)
+  expect(await fixture.queries.getAll('SELECT id, color, updated_at FROM categoria ORDER BY id')).toEqual(antes)
+})
+it('migrarColores: no toca otro espacio ni categorías eliminadas', async () => {
+  const ajena = await crearCategoria(fixture.db, ajeno, 'egreso', { ...datos, color: '#DC2626' })
+  const borrada = await crearCategoria(fixture.db, propio, 'egreso', { ...datos, color: '#DC2626' })
+  await eliminarCategoria(fixture.db, propio, borrada)
+  expect(await migrarColoresCategoria(fixture.db, propio)).toBe(0)
+  expect(await colorDe(ajena)).toBe('#DC2626')
+  expect(await colorDe(borrada)).toBe('#DC2626')
+})
+it('validación de color acepta paleta nueva y legado, rechaza otros hex', async () => {
+  for (const color of [...COLORES_CATEGORIA, ...COLORES_CATEGORIA_LEGADO]) {
+    expect(esColorCategoriaValido(color)).toBe(true)
+    await expect(crearCategoria(fixture.db, propio, 'egreso', { ...datos, color })).resolves.toBeTypeOf('string')
+  }
+  expect(esColorCategoriaValido('#123456')).toBe(false)
+  await expect(crearCategoria(fixture.db, propio, 'egreso', { ...datos, color: '#123456' })).rejects.toThrow()
 })

@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react-native'
 import type { TipoCategoria } from '@vaulto/shared'
 
-import { sembrarCategoriasPorDefecto } from './categoriasRepo'
+import { migrarColoresCategoria, sembrarCategoriasPorDefecto } from './categoriasRepo'
 import { SELECT_CATEGORIAS, SELECT_CATEGORIA, SELECT_CATEGORIA_HISTORICA, type CategoriaRow } from './categoriasQueries'
 export type { CategoriaRow } from './categoriasQueries'
 
@@ -49,8 +49,13 @@ export function useSembrarCategoriasAlSincronizar(espacioId: string | null): voi
 
   useEffect(() => {
     if (!espacioId || !hasSynced) return
-    sembrarCategoriasPorDefecto(db, espacioId).catch(() =>
-      console.warn('[categorias] no se pudieron sembrar las sugeridas'),
-    )
+    let activo = true
+    sembrarCategoriasPorDefecto(db, espacioId)
+      .catch(() => console.warn('[categorias] no se pudieron sembrar las sugeridas'))
+      .then(() => (activo ? migrarColoresCategoria(db, espacioId) : 0))
+      .catch(() => console.warn('[categorias] no se pudieron migrar los colores'))
+    return () => {
+      activo = false
+    }
   }, [db, espacioId, hasSynced])
 }

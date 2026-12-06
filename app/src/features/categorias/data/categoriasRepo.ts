@@ -5,7 +5,9 @@ import {
   CATEGORIAS_POR_DEFECTO,
   idCategoriaSugerida,
   esIconoCategoria,
-  COLORES_CATEGORIA,
+  COLORES_ANTERIORES_SUGERIDAS,
+  MIGRACION_COLOR_LEGADO,
+  esColorCategoriaValido,
   type IconoCategoria,
 } from '@vaulto/shared/domain'
 import type { TipoCategoria } from '@vaulto/shared/types'
@@ -20,7 +22,7 @@ export interface DatosCategoria {
 }
 
 function normalizar(datos: DatosCategoria): DatosCategoria {
-  if (!datos.nombre.trim() || !esIconoCategoria(datos.icono) || !COLORES_CATEGORIA.some((color) => color === datos.color)) {
+  if (!datos.nombre.trim() || !esIconoCategoria(datos.icono) || !esColorCategoriaValido(datos.color)) {
     throw new Error('Revisa el nombre, el icono y el color de la categoría')
   }
   return { ...datos, nombre: datos.nombre.trim() }
@@ -115,5 +117,43 @@ export async function sembrarCategoriasPorDefecto(
       await tx.execute('INSERT OR IGNORE INTO vaulto_category_seed (id, created_at) VALUES (?, ?)', [idCategoriaSugerida(espacioId, c.slug), now])
     }
     return CATEGORIAS_POR_DEFECTO.length
+  })
+}
+
+/**
+ * Migra los colores de categorías a la paleta nueva (sin choque con los colores
+ * financieros). Idempotente: solo escribe filas que cambian, así que tras la
+ * primera vez no genera operaciones de sync en cada arranque.
+ * - Sugerida con su color anterior por defecto: pasa al color nuevo de su slug.
+ * - Cualquier otra con color legado: se mapea por color.
+ * Una sugerida que el usuario recoloreó con otro color vigente no se toca.
+ * @returns cuántas filas actualizó.
+ */
+export async function migrarColoresCategoria(db: DatabaseWriter, espacioId: string): Promise<number> {
+  if (!espacioId) return 0
+  return db.writeTransaction(async (tx) => {
+    const filas = await tx.getAll<{ id: string; color: string | null }>(
+      'SELECT id, color FROM categoria WHERE espacio_id = ? AND deleted_at IS NULL',
+      [espacioId],
+    )
+    const sugeridas = new Map(CATEGORIAS_POR_DEFECTO.map((c) => [idCategoriaSugerida(espacioId, c.slug), c]))
+    const cambios: { id: string; color: string }[] = []
+    for (const fila of filas) {
+      if (!fila.color) continue
+      const sugerida = sugeridas.get(fila.id)
+      let destino: string | undefined
+      if (sugerida && COLORES_ANTERIORES_SUGERIDAS[sugerida.slug] === fila.color) destino = sugerida.color
+      else destino = MIGRACION_COLOR_LEGADO[fila.color]
+      if (destino && destino !== fila.color) cambios.push({ id: fila.id, color: destino })
+    }
+    if (cambios.length === 0) return 0
+    const now = new Date().toISOString()
+    for (const cambio of cambios) {
+      await tx.execute(
+        'UPDATE categoria SET color = ?, updated_at = ? WHERE id = ? AND espacio_id = ? AND deleted_at IS NULL',
+        [cambio.color, now, cambio.id, espacioId],
+      )
+    }
+    return cambios.length
   })
 }
