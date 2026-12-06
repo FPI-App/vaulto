@@ -10,6 +10,7 @@ import { Text } from '@/components/Text'
 import { useTheme } from '@/theme'
 
 import type { DatosDeuda } from './data/deudasRepo'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export function FormularioDeuda({
@@ -34,16 +35,19 @@ export function FormularioDeuda({
   function submit() {
     const montoNormalizado = normalizarMontoInput(monto)
     if (!contraparte.trim() || !montoNormalizado || Number(montoNormalizado) <= 0) {
+      haptics.error()
       showAlert('Revisa los datos', 'Escribe la contraparte y un monto mayor que cero.')
       return
     }
     const fecha = fechaLimite.trim()
     if (fecha && (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(`${fecha}T00:00:00Z`)) || new Date(`${fecha}T00:00:00Z`).toISOString().slice(0, 10) !== fecha)) {
+      haptics.error()
       showAlert('Fecha inválida', 'Usa el formato AAAA-MM-DD.')
       return
     }
     const nivel = Number(prioridad)
     if (!prioridad.trim() || !Number.isInteger(nivel) || nivel < 0 || nivel > 5) {
+      haptics.error()
       showAlert('Prioridad inválida', 'Elige un valor entre 0 y 5.')
       return
     }

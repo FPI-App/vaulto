@@ -30,6 +30,7 @@ import { tabularNums, useTheme } from '@/theme'
 
 import type { DatosMovimiento } from './data/movimientosRepo'
 import { claveDia, etiquetaDia } from './fechas'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export interface ValoresInicialesMovimiento {
@@ -148,6 +149,7 @@ export function FormularioMovimiento({
       tipoCategoria,
     })
     if (errores.length > 0) {
+      haptics.error()
       showAlert('Revisa el movimiento', MENSAJE_ERROR_MOVIMIENTO[errores[0]!])
       return
     }

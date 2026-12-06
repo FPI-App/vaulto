@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen'
 import { crearCuenta, type DatosCuenta } from '@/features/cuentas/data/cuentasRepo'
 import { FormularioCuenta } from '@/features/cuentas/FormularioCuenta'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function NuevaCuentaScreen() {
@@ -19,14 +20,21 @@ export default function NuevaCuentaScreen() {
   function onSubmit(datos: DatosCuenta) {
     if (operacionPendiente.current) return
     if (!espacioId) {
+      haptics.error()
       showAlert('Sin espacio', 'No hay un espacio activo todavía.')
       return
     }
     operacionPendiente.current = true
     setGuardando(true)
     crearCuenta(db, espacioId, datos)
-      .then(() => router.back())
-      .catch(() => showAlert('No se pudo guardar', 'Revisa los datos de la cuenta e inténtalo de nuevo.'))
+      .then(() => {
+        haptics.confirmar()
+        router.back()
+      })
+      .catch(() => {
+        haptics.error()
+        showAlert('No se pudo guardar', 'Revisa los datos de la cuenta e inténtalo de nuevo.')
+      })
       .finally(() => {
         operacionPendiente.current = false
         setGuardando(false)

@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen'
 import { FormularioDeuda } from '@/features/deudas/FormularioDeuda'
 import { crearDeuda, type DatosDeuda } from '@/features/deudas/data/deudasRepo'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function NuevaDeudaScreen() {
@@ -17,14 +18,17 @@ export default function NuevaDeudaScreen() {
 
   async function guardar(datos: DatosDeuda) {
     if (!espacioId) {
+      haptics.error()
       showAlert('Sin espacio', 'No hay un espacio activo todavía.')
       return
     }
     setGuardando(true)
     try {
       await crearDeuda(db, espacioId, datos)
+      haptics.confirmar()
       router.back()
     } catch (error) {
+      haptics.error()
       showAlert('No se pudo guardar', String(error))
       setGuardando(false)
     }

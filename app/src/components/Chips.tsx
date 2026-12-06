@@ -1,5 +1,6 @@
 import { Platform, ScrollView, StyleSheet } from 'react-native'
 
+import { haptics } from '@/lib/haptics'
 import { useTheme } from '@/theme'
 import { PressableScale } from './PressableScale'
 import { Text } from './Text'
@@ -40,7 +41,10 @@ export function Chips<T extends string>({
             key={opt.value}
             accessibilityRole="button"
             accessibilityState={{ selected: activo }}
-            onPress={() => onChange(opt.value)}
+            onPress={() => {
+              if (!activo) haptics.seleccion()
+              onChange(opt.value)
+            }}
             // Nativo: 36 px visibles + 4 px de hitSlop = 44. En web hitSlop no existe: 44 reales.
             hitSlop={{ top: 4, bottom: 4 }}
             style={[

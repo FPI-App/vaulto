@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen'
 import { crearMovimiento, type DatosMovimiento } from '@/features/movimientos/data/movimientosRepo'
 import { FormularioMovimiento } from '@/features/movimientos/FormularioMovimiento'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function NuevoMovimientoScreen() {
@@ -17,13 +18,18 @@ export default function NuevoMovimientoScreen() {
 
   function onSubmit(datos: DatosMovimiento) {
     if (!espacioId) {
+      haptics.error()
       showAlert('Sin espacio', 'No hay un espacio activo todavía.')
       return
     }
     setGuardando(true)
     crearMovimiento(db, espacioId, datos)
-      .then(() => router.back())
+      .then(() => {
+        haptics.confirmar()
+        router.back()
+      })
       .catch((e) => {
+        haptics.error()
         showAlert('No se pudo guardar', String(e))
         setGuardando(false)
       })
