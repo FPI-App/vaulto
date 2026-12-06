@@ -4,7 +4,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import Wallet from 'lucide-react-native/icons/wallet'
-import { Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { Platform, ScrollView, StyleSheet, View } from 'react-native'
 import {
   MENSAJE_ERROR_MOVIMIENTO,
   normalizarBorrador,
@@ -12,7 +12,6 @@ import {
   validarMovimiento,
   type TipoCategoria,
   type TipoMovimiento,
-  formatNumero,
 } from '@vaulto/shared'
 
 import { Amount } from '@/components/Amount'
@@ -20,18 +19,20 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Chips } from '@/components/Chips'
 import { EmptyState } from '@/components/EmptyState'
+import { EntradaMonto } from '@/components/EntradaMonto'
 import { Field } from '@/components/Field'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
 import { CategoriaPicker } from '@/features/categorias/CategoriaPicker'
 import { useCategoriaHistorica, useCategorias } from '@/features/categorias/data/useCategorias'
 import { useCuentas } from '@/features/cuentas/data/useCuentas'
-import { tabularNums, useTheme } from '@/theme'
+import { useTheme } from '@/theme'
 
 import type { DatosMovimiento } from './data/movimientosRepo'
 import { claveDia, etiquetaDia } from './fechas'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { montoParaGuardar, separarEntradaInicial } from '@/lib/ui/monto'
 
 export interface ValoresInicialesMovimiento {
   tipo: TipoMovimiento
@@ -73,7 +74,8 @@ export function FormularioMovimiento({
   const categoriaOriginal = useCategoriaHistorica(espacioId, inicial?.categoria_id ?? null)
 
   const [tipo, setTipo] = useState<TipoMovimiento>(inicial?.tipo ?? 'egreso')
-  const [montoTexto, setMontoTexto] = useState(inicial?.montoTexto ?? '')
+  // Solo dígitos (pesos enteros); los centavos de un registro existente se conservan si no se toca el monto.
+  const [montoDigitos, setMontoDigitos] = useState(() => separarEntradaInicial(inicial?.montoTexto).digitos)
   const [cuentaId, setCuentaId] = useState<string | null>(inicial?.cuenta_id ?? null)
   const [destinoId, setDestinoId] = useState<string | null>(inicial?.cuenta_destino_id ?? null)
   const [categoriaId, setCategoriaId] = useState<string | null>(inicial?.categoria_id ?? null)
@@ -99,7 +101,7 @@ export function FormularioMovimiento({
   // Cuenta única: se preselecciona para ahorrar un toque en el caso más común.
   const cuentaEfectiva = cuentaId ?? (cuentasElegibles.length === 1 ? cuentasElegibles[0]!.id : null)
   const cuentaSeleccionada = cuentasElegibles.find((c) => c.id === cuentaEfectiva) ?? null
-  const montoNormalizado = montoTexto.trim() ? normalizarMontoInput(montoTexto) : null
+  const montoNormalizado = montoDigitos ? normalizarMontoInput(montoParaGuardar(montoDigitos, inicial?.montoTexto)) : null
 
   if (!cargandoCuentas && cuentasElegibles.length === 0) {
     return (
@@ -165,12 +167,6 @@ export function FormularioMovimiento({
   }
 
   const opcionesCuenta = cuentasElegibles.map((c) => ({ value: c.id, label: c.nombre }))
-  const colorMonto =
-    tipo === 'ingreso'
-      ? theme.colors.financial.income
-      : tipo === 'egreso'
-        ? theme.colors.financial.expense
-        : theme.colors.text
 
   return (
     <ScrollView
@@ -188,43 +184,14 @@ export function FormularioMovimiento({
         ]}
       />
 
-      <View style={[styles.montoWrap, { marginVertical: theme.space['3xl'] }]}>
-        <Text variant="label" tone="muted" nativeID="etiqueta-monto">
-          Monto
-        </Text>
-        <View style={styles.montoFila}>
-          <Text style={[theme.typography.scale.display, { color: colorMonto }]}>$</Text>
-          <TextInput
-            accessibilityLabelledBy="etiqueta-monto"
-            accessibilityLabel="Monto"
-            value={montoTexto}
-            onChangeText={setMontoTexto}
-            placeholder="0"
-            placeholderTextColor={theme.colors.textMuted}
-            keyboardType="decimal-pad"
-            inputMode="decimal"
-            autoFocus={!inicial}
-            style={[
-              styles.montoInput,
-              theme.typography.scale.display,
-              tabularNums,
-              { color: colorMonto },
-              Platform.OS === 'web' && ({ outlineStyle: 'none' } as object),
-            ]}
-          />
-        </View>
-        {montoTexto.trim() ? (
-          montoNormalizado ? (
-            // La vista previa solo aporta si el texto aún no tiene el formato final.
-            formatNumero(montoNormalizado) === montoTexto.trim() ? null : (
-              <Amount value={montoNormalizado} variant="caption" tone="muted" />
-            )
-          ) : (
-            <Text variant="caption" tone="expense">
-              Usa solo números: 25.000 o 25000,50
-            </Text>
-          )
-        ) : null}
+      <View style={{ marginVertical: theme.space['3xl'] }}>
+        <EntradaMonto
+          value={montoDigitos}
+          onChange={setMontoDigitos}
+          variante="display"
+          tipo={tipo === 'egreso' ? 'egreso' : tipo === 'ingreso' ? 'ingreso' : 'neutral'}
+          autoFocus={!inicial}
+        />
       </View>
 
       <Card style={{ gap: theme.space.xl }}>
@@ -341,10 +308,6 @@ function alMediodia(d: Date): Date {
 }
 
 const styles = StyleSheet.create({
-  montoWrap: { alignItems: 'flex-start', gap: 4 },
-  montoFila: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'stretch' },
-  // minWidth 0: en web un input flex no se encoge por debajo de su ancho intrínseco y desborda.
-  montoInput: { flex: 1, minWidth: 0, paddingVertical: 4 },
   etiqueta: { marginBottom: 8 },
   saldo: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 })

@@ -1,18 +1,21 @@
 import { useRouter } from 'expo-router'
 import { usePowerSync } from '@powersync/react-native'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { StyleSheet } from 'react-native'
+import { formatCOP } from '@vaulto/shared'
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated'
 
 import { CheckExito, DURACION_CHECK } from '@/components/motion/CheckExito'
 import { ModalHeader } from '@/components/ModalHeader'
 import { Screen } from '@/components/Screen'
+import { useSnackbar } from '@/components/Snackbar'
 import { crearMovimiento, type DatosMovimiento } from '@/features/movimientos/data/movimientosRepo'
 import { FormularioMovimiento } from '@/features/movimientos/FormularioMovimiento'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { useMotionPreference } from '@/lib/motion/useMotionPreference'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 import { useTheme } from '@/theme'
 import { timings } from '@/theme/motion'
 import { withAlpha } from '@/components/IconBadge'
@@ -25,13 +28,20 @@ export default function NuevoMovimientoScreen() {
   const { reducir } = useMotionPreference()
   const [guardando, setGuardando] = useState(false)
   const [guardado, setGuardado] = useState(false)
+  const { mostrar } = useSnackbar()
+  // Lo que se confirma al cerrar: «Gasto registrado · $ 86.400».
+  const resumen = useRef<string | null>(null)
 
-  // Tras el check de éxito (trazo + un respiro) se cierra el formulario.
+  // Tras el check de éxito (trazo + un respiro) se cierra el formulario; el aviso
+  // aparece ya sobre la lista, para que no se superponga con el check.
   useEffect(() => {
     if (!guardado) return
-    const id = setTimeout(() => router.back(), reducir ? timings.base + 100 : DURACION_CHECK + 200)
+    const id = setTimeout(() => {
+      router.back()
+      if (resumen.current) mostrar({ mensaje: resumen.current })
+    }, reducir ? timings.base + 100 : DURACION_CHECK + 200)
     return () => clearTimeout(id)
-  }, [guardado, reducir, router])
+  }, [guardado, reducir, router, mostrar])
 
   function onSubmit(datos: DatosMovimiento) {
     if (!espacioId) {
@@ -43,11 +53,13 @@ export default function NuevoMovimientoScreen() {
     crearMovimiento(db, espacioId, datos)
       .then(() => {
         haptics.confirmar()
+        const que = datos.tipo === 'egreso' ? 'Gasto registrado' : datos.tipo === 'ingreso' ? 'Ingreso registrado' : 'Transferencia registrada'
+        resumen.current = `${que} · ${formatCOP(datos.monto)}`
         setGuardado(true)
       })
       .catch((e) => {
         haptics.error()
-        showAlert('No se pudo guardar', String(e))
+        showAlert('No se pudo guardar', mensajeError(e, { accion: datos.tipo === 'egreso' ? 'guardar el gasto' : datos.tipo === 'ingreso' ? 'guardar el ingreso' : 'guardar la transferencia' }))
         setGuardando(false)
       })
   }

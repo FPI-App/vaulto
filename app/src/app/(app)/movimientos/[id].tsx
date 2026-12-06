@@ -8,12 +8,15 @@ import { formatMontoInput } from '@vaulto/shared'
 import { Amount } from '@/components/Amount'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { confirmar } from '@/components/DialogoConfirmacion'
 import { ModalHeader } from '@/components/ModalHeader'
 import { Screen } from '@/components/Screen'
+import { useSnackbar } from '@/components/Snackbar'
 import { Text } from '@/components/Text'
 import {
   actualizarMovimiento,
   eliminarMovimiento,
+  restaurarMovimiento,
   type DatosMovimiento,
 } from '@/features/movimientos/data/movimientosRepo'
 import { useMovimiento } from '@/features/movimientos/data/useMovimientos'
@@ -23,6 +26,7 @@ import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function EditarMovimientoScreen() {
   const theme = useTheme()
@@ -32,6 +36,7 @@ export default function EditarMovimientoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { movimiento, cargando } = useMovimiento(espacioId, id)
   const [guardando, setGuardando] = useState(false)
+  const { mostrar } = useSnackbar()
 
   function onSubmit(datos: DatosMovimiento) {
     if (!espacioId) return
@@ -43,30 +48,41 @@ export default function EditarMovimientoScreen() {
       })
       .catch((e) => {
         haptics.error()
-        showAlert('No se pudo guardar', String(e))
+        showAlert('No se pudo guardar', mensajeError(e, { accion: 'guardar los cambios' }))
         setGuardando(false)
       })
   }
 
   function confirmarEliminar() {
     if (!espacioId) return
-    showAlert('Eliminar movimiento', 'Los saldos de las cuentas se recalculan sin él.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () =>
-          eliminarMovimiento(db, espacioId, id)
-            .then(() => {
-              haptics.deshacer()
-              router.back()
+    confirmar({
+      titulo: 'Eliminar movimiento',
+      mensaje: 'Los saldos de las cuentas se recalculan sin él.',
+      etiquetaConfirmar: 'Eliminar',
+      alConfirmar: () => {
+        eliminarMovimiento(db, espacioId, id)
+          .then(() => {
+            haptics.deshacer()
+            router.back()
+            // Deshacer es real: el borrado es lógico (deleted_at) y restaurarMovimiento lo revierte.
+            mostrar({
+              mensaje: 'Movimiento eliminado',
+              accion: {
+                etiqueta: 'Deshacer',
+                alPresionar: () => {
+                  restaurarMovimiento(db, espacioId, id).catch((e) =>
+                    showAlert('No se pudo deshacer', mensajeError(e, { accion: 'restaurar el movimiento' })),
+                  )
+                },
+              },
             })
-            .catch((e) => {
-              haptics.error()
-              showAlert('Error', String(e))
-            }),
+          })
+          .catch((e) => {
+            haptics.error()
+            showAlert('No se pudo eliminar', mensajeError(e, { accion: 'eliminar el movimiento' }))
+          })
       },
-    ])
+    })
   }
 
   return (

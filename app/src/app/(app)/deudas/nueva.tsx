@@ -9,6 +9,7 @@ import { crearDeuda, type DatosDeuda } from '@/features/deudas/data/deudasRepo'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function NuevaDeudaScreen() {
   const router = useRouter()
@@ -29,7 +30,7 @@ export default function NuevaDeudaScreen() {
       router.back()
     } catch (error) {
       haptics.error()
-      showAlert('No se pudo guardar', String(error))
+      showAlert('No se pudo guardar', mensajeError(error, { accion: 'guardar la deuda' }))
       setGuardando(false)
     }
   }

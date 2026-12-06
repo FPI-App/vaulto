@@ -7,6 +7,7 @@ import { Field } from '@/components/Field'
 import { AuthLayout, FormError } from '@/components/AuthLayout'
 import { Text } from '@/components/Text'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { mensajeError } from '@/lib/ui/mensajeError'
 import { useTheme } from '@/theme'
 
 export default function ResetScreen() {
@@ -25,7 +26,7 @@ export default function ResetScreen() {
       await resetPassword(email.trim())
       setInfo('Si el correo existe, te enviamos un enlace para restablecer la contraseña.')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos enviar el enlace.')
+      setError(mensajeError(e, { accion: 'enviar el enlace' }))
     } finally {
       setLoading(false)
     }

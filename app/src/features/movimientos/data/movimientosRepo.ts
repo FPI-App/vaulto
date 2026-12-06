@@ -87,3 +87,22 @@ export async function eliminarMovimiento(db: DatabaseWriter, espacioId: string, 
     [now, now],
   )
 }
+
+/**
+ * Deshace `eliminarMovimiento` (acción «Deshacer» del aviso): vuelve a poner
+ * `deleted_at = NULL`. Solo restaura movimientos propios del espacio, ya
+ * eliminados y que no sean abonos de deuda. Lanza si no hay nada que restaurar.
+ */
+export async function restaurarMovimiento(db: DatabaseWriter, espacioId: string, id: string): Promise<void> {
+  await db.writeTransaction(async (tx) => {
+    const row = await tx.getOptional<{ id: string }>(
+      'SELECT id FROM movimiento WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL AND pago_id IS NULL',
+      [id, espacioId],
+    )
+    if (!row) throw new Error('El movimiento no está disponible para restaurar en este espacio')
+    await tx.execute(
+      'UPDATE movimiento SET deleted_at = NULL, updated_at = ? WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL AND pago_id IS NULL',
+      [new Date().toISOString(), id, espacioId],
+    )
+  })
+}

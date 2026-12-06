@@ -11,6 +11,9 @@ import { etiquetaVencimiento, formatCOP, formatMontoInput, normalizarMontoInput 
 import { Amount } from '@/components/Amount'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { confirmar } from '@/components/DialogoConfirmacion'
+import { EntradaMonto } from '@/components/EntradaMonto'
+import { useSnackbar } from '@/components/Snackbar'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
 import { Text } from '@/components/Text'
@@ -19,11 +22,12 @@ import { ModalHeader } from '@/components/ModalHeader'
 import { Celebracion } from '@/components/motion/Celebracion'
 import { Screen } from '@/components/Screen'
 import { FormularioDeuda } from '@/features/deudas/FormularioDeuda'
-import { actualizarDeuda, eliminarDeuda, registrarAbono } from '@/features/deudas/data/deudasRepo'
+import { actualizarDeuda, eliminarDeuda, registrarAbono, restaurarDeuda } from '@/features/deudas/data/deudasRepo'
 import { useDeuda } from '@/features/deudas/data/useDeudas'
 import { useTheme } from '@/theme'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function DeudaDetalleScreen() {
   const theme = useTheme()
@@ -35,6 +39,7 @@ export default function DeudaDetalleScreen() {
   const [abono, setAbono] = useState('')
   const [notaAbono, setNotaAbono] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const { mostrar } = useSnackbar()
   const submitting = useRef(false)
   // Celebra solo la transición a «saldada» mientras la pantalla está abierta, no al abrir una deuda ya saldada.
   const estadoPrevio = useRef(deuda?.estado)
@@ -76,7 +81,7 @@ export default function DeudaDetalleScreen() {
       setNotaAbono('')
     } catch (error) {
       haptics.error()
-      showAlert('No se pudo registrar el abono', String(error))
+      showAlert('No se pudo registrar el abono', mensajeError(error, { accion: 'registrar el abono' }))
     } finally {
       submitting.current = false
       setGuardando(false)
@@ -93,7 +98,7 @@ export default function DeudaDetalleScreen() {
       setEditando(false)
     } catch (error) {
       haptics.error()
-      showAlert('No se pudo actualizar', String(error))
+      showAlert('No se pudo actualizar', mensajeError(error, { accion: 'actualizar la deuda' }))
     } finally {
       submitting.current = false
       setGuardando(false)
@@ -101,20 +106,34 @@ export default function DeudaDetalleScreen() {
   }
 
   function confirmarEliminar() {
-    showAlert('Eliminar deuda', 'Se ocultará de la lista; sus datos se conservan para sincronizar.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => eliminarDeuda(db, espacioActual, deudaActual.id).then(() => {
+    confirmar({
+      titulo: 'Eliminar deuda',
+      mensaje: 'Se ocultará de la lista; sus datos se conservan para sincronizar.',
+      etiquetaConfirmar: 'Eliminar',
+      alConfirmar: () => {
+        eliminarDeuda(db, espacioActual, deudaActual.id)
+          .then(() => {
             haptics.deshacer()
             router.back()
-          }).catch((error) => {
+            // Deshacer es real: el borrado es lógico (deleted_at); sus abonos no se tocan y restaurarDeuda lo revierte.
+            mostrar({
+              mensaje: 'Deuda eliminada',
+              accion: {
+                etiqueta: 'Deshacer',
+                alPresionar: () => {
+                  restaurarDeuda(db, espacioActual, deudaActual.id).catch((error) =>
+                    showAlert('No se pudo deshacer', mensajeError(error, { accion: 'restaurar la deuda' })),
+                  )
+                },
+              },
+            })
+          })
+          .catch((error) => {
             haptics.error()
-            showAlert('No se pudo eliminar', String(error))
-          }),
+            showAlert('No se pudo eliminar', mensajeError(error, { accion: 'eliminar la deuda' }))
+          })
       },
-    ])
+    })
   }
 
   const meDeben = deuda.direccion === 'me_deben'
@@ -224,7 +243,7 @@ export default function DeudaDetalleScreen() {
               <Text variant="h3" heading={2} style={{ marginBottom: theme.space.lg }}>
                 Registrar abono
               </Text>
-              <Field label="Monto" value={abono} onChangeText={setAbono} placeholder="0" keyboardType="decimal-pad" editable={!guardando} />
+              <EntradaMonto label="Monto del abono" value={abono} onChange={setAbono} tipo="deuda" editable={!guardando} />
               <Field label="Nota del abono (opcional)" value={notaAbono} onChangeText={setNotaAbono} multiline maxLength={500} editable={!guardando} />
               <Button label="Aplicar abono" onPress={registrar} loading={guardando} />
             </Card>

@@ -9,11 +9,16 @@ import { useTheme } from '@/theme'
 
 /** Ciclo del brillo. Es el único movimiento en bucle de la app: solo para carga. */
 const CICLO_MS = 1300
+/** Con reducción de movimiento: pulso lento de opacidad (solo fundido, sin desplazamiento). */
+const CICLO_PULSO_MS = 1800
+const OPACIDAD_PULSO_MIN = 0.55
 
 /**
- * Bloque de carga con brillo que cruza. Con reducción de movimiento queda
- * estático (sin bucle). Decorativo: oculto al lector de pantalla; quien lo
- * agrupe debe etiquetar el conjunto (ver `CargandoLista`).
+ * Bloque de carga con brillo que cruza. Con reducción de movimiento el brillo
+ * no se desplaza: el bloque hace un pulso lento de opacidad (un fundido, no un
+ * movimiento), para que la carga no parezca congelada. Decorativo: oculto al
+ * lector de pantalla; quien lo agrupe debe etiquetar el conjunto (ver
+ * `CargandoLista`).
  */
 export function Skeleton({
   width = '100%',
@@ -30,33 +35,44 @@ export function Skeleton({
   const { reducir } = useMotionPreference()
   const [ancho, setAncho] = useState(0)
   const progreso = useSharedValue(0)
+  const pulso = useSharedValue(1)
 
   useEffect(() => {
     if (reducir) {
       cancelAnimation(progreso)
       progreso.set(0)
-      return
+      pulso.set(
+        withRepeat(
+          withTiming(OPACIDAD_PULSO_MIN, { duration: CICLO_PULSO_MS, easing: Easing.inOut(Easing.ease), reduceMotion: ReduceMotion.Never }),
+          -1,
+          true,
+        ),
+      )
+      return () => cancelAnimation(pulso)
     }
+    pulso.set(1)
     progreso.set(
       withRepeat(withTiming(1, { duration: CICLO_MS, easing: Easing.inOut(Easing.ease), reduceMotion: ReduceMotion.Never }), -1, false),
     )
     return () => cancelAnimation(progreso)
-  }, [reducir, progreso])
+  }, [reducir, progreso, pulso])
 
   const banda = Math.max(ancho * 0.6, 60)
   const estilo = useAnimatedStyle(() => ({
     transform: [{ translateX: -banda + progreso.get() * (ancho + banda) }],
   }))
 
+  const estiloPulso = useAnimatedStyle(() => ({ opacity: pulso.get() }))
   const brillo = theme.mode === 'dark' ? 0.08 : 0.55
   return (
-    <View
+    <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       onLayout={(e) => setAncho(e.nativeEvent.layout.width)}
       style={[
         { width, height, borderRadius: radius ?? theme.radius.sm, backgroundColor: theme.colors.surface2, overflow: 'hidden' },
         style,
+        estiloPulso,
       ]}
     >
       {reducir || ancho === 0 ? null : (
@@ -69,6 +85,46 @@ export function Skeleton({
           />
         </Animated.View>
       )}
+    </Animated.View>
+  )
+}
+
+/** Líneas de texto en carga; la última es más corta, como un párrafo real. */
+export function SkeletonTexto({ lineas = 3, altoLinea = 14 }: { lineas?: number; altoLinea?: number }) {
+  const theme = useTheme()
+  return (
+    <View style={{ gap: theme.space.sm }}>
+      {Array.from({ length: lineas }, (_, i) => (
+        <Skeleton key={i} width={i === lineas - 1 && lineas > 1 ? '60%' : '100%'} height={altoLinea} />
+      ))}
+    </View>
+  )
+}
+
+/** Círculo en carga (avatar, ícono redondo). */
+export function SkeletonCirculo({ size }: { size?: number }) {
+  const theme = useTheme()
+  const lado = size ?? theme.component.iconBadge.size
+  return <Skeleton width={lado} height={lado} radius={theme.radius.full} />
+}
+
+/** Tarjeta en carga: superficie de `Card` con título, cifra y dos líneas. */
+export function SkeletonTarjeta() {
+  const theme = useTheme()
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.lg,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        padding: theme.space.lg,
+        gap: theme.space.md,
+      }}
+    >
+      <Skeleton width="30%" height={theme.typography.scale.caption.fontSize} />
+      <Skeleton width="55%" height={theme.typography.scale.display.fontSize} radius={theme.radius.md} />
+      <SkeletonTexto lineas={2} altoLinea={theme.typography.scale.caption.fontSize} />
     </View>
   )
 }

@@ -5,6 +5,7 @@ import LogOut from 'lucide-react-native/icons/log-out'
 
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { confirmar } from '@/components/DialogoConfirmacion'
 import { Text } from '@/components/Text'
 import { Field } from '@/components/Field'
 import { Interruptor } from '@/components/Interruptor'
@@ -16,6 +17,7 @@ import { colorDinamicoDisponible, useTheme } from '@/theme'
 
 import { guardarPerfil } from './perfilRepo'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 interface PerfilRow {
   id: string
@@ -52,7 +54,16 @@ export function PerfilScreen() {
           label="Cerrar sesión"
           variant="secondary"
           icon={LogOut}
-          onPress={() => signOut().catch(() => showAlert('No se pudo cerrar sesión', 'Intenta de nuevo.'))}
+          onPress={() =>
+            confirmar({
+              titulo: 'Cerrar sesión',
+              mensaje: 'Tus datos siguen guardados y sincronizados. Para volver a entrar necesitarás tu correo y contraseña.',
+              etiquetaConfirmar: 'Cerrar sesión',
+              alConfirmar: () => {
+                signOut().catch((e) => showAlert('No se pudo cerrar sesión', mensajeError(e, { accion: 'cerrar la sesión' })))
+              },
+            })
+          }
         />
       </View>
     </Screen>
@@ -174,7 +185,7 @@ function PerfilEditor({ perfil }: { perfil: PerfilRow }) {
       showAlert('Perfil actualizado', 'Tus cambios se sincronizarán cuando tengas conexión.')
     } catch (error) {
       haptics.error()
-      showAlert('No se pudo actualizar', error instanceof Error ? error.message : 'Intenta de nuevo.')
+      showAlert('No se pudo actualizar', mensajeError(error, { accion: 'actualizar tu perfil' }))
     } finally {
       submitting.current = false
       setGuardando(false)

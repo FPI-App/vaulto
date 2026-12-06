@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native'
 import { normalizarMontoInput, type TipoCuenta } from '@vaulto/shared'
 
 import { Button } from '@/components/Button'
+import { EntradaMonto } from '@/components/EntradaMonto'
 import { Field } from '@/components/Field'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
@@ -14,6 +15,7 @@ import { useTheme } from '@/theme'
 import type { DatosCuenta } from './data/cuentasRepo'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
+import { montoParaGuardar, separarEntradaInicial } from '@/lib/ui/monto'
 
 export interface ValoresIniciales {
   nombre?: string
@@ -38,7 +40,8 @@ export function FormularioCuenta({
   const [nombre, setNombre] = useState(inicial?.nombre ?? '')
   const [tipo, setTipo] = useState<TipoCuenta>(inicial?.tipo ?? 'banco')
   const [banco, setBanco] = useState(inicial?.banco ?? '')
-  const [saldoTexto, setSaldoTexto] = useState(inicial?.saldoInicialTexto ?? '')
+  // Solo dígitos (pesos enteros); los centavos de una cuenta existente se conservan si no se toca el saldo.
+  const [saldoDigitos, setSaldoDigitos] = useState(() => separarEntradaInicial(inicial?.saldoInicialTexto).digitos)
 
   function submit() {
     const nombreLimpio = nombre.trim()
@@ -48,7 +51,7 @@ export function FormularioCuenta({
       return
     }
     // Saldo vacío = 0. Si escribió algo, debe ser un monto válido.
-    const saldo = saldoTexto.trim() ? normalizarMontoInput(saldoTexto) : '0.00'
+    const saldo = saldoDigitos ? normalizarMontoInput(montoParaGuardar(saldoDigitos, inicial?.saldoInicialTexto)) : '0.00'
     if (saldo === null) {
       haptics.error()
       showAlert('Saldo inválido', 'Revisa el saldo inicial: usa solo números.')
@@ -101,13 +104,10 @@ export function FormularioCuenta({
         />
       ) : null}
 
-      <Field
+      <EntradaMonto
         label="Saldo inicial"
-        value={saldoTexto}
-        onChangeText={setSaldoTexto}
-        placeholder="0"
-        keyboardType="numeric"
-        inputMode="numeric"
+        value={saldoDigitos}
+        onChange={setSaldoDigitos}
         hint="Lo que hay en la cuenta hoy. Puedes dejarlo vacío para empezar en cero."
       />
 

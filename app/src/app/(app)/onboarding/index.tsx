@@ -12,6 +12,7 @@ import { LogoMark } from '@/components/Logo'
 import { Text } from '@/components/Text'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function OnboardingScreen() {
   const theme = useTheme()
@@ -35,7 +36,7 @@ export default function OnboardingScreen() {
     try {
       await completarOnboarding(db, session.user.id, { nombre, apellido, username })
     } catch (error) {
-      showAlert('No se pudo completar el registro', error instanceof Error ? error.message : 'Intenta de nuevo.')
+      showAlert('No se pudo completar el registro', mensajeError(error, { accion: 'completar tu registro' }))
     } finally {
       submitting.current = false
       setLoading(false)

@@ -112,3 +112,17 @@ export async function eliminarCuenta(db: DatabaseWriter, espacioId: string, id: 
   const now = new Date().toISOString()
   await modificarCuenta(db, espacioId, id, 'deleted_at = ?, updated_at = ?', [now, now])
 }
+
+/** Deshace `eliminarCuenta` (acción «Deshacer»): `deleted_at = NULL`. Lanza si la cuenta no está eliminada en este espacio. */
+export async function restaurarCuenta(db: DatabaseWriter, espacioId: string, id: string): Promise<void> {
+  await db.writeTransaction(async (tx) => {
+    const cuenta = await tx.getOptional<{ id: string }>(
+      'SELECT id FROM cuenta WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL', [id, espacioId],
+    )
+    if (!cuenta) throw new Error('La cuenta no está disponible para restaurar en este espacio')
+    await tx.execute(
+      'UPDATE cuenta SET deleted_at = NULL, updated_at = ? WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL',
+      [new Date().toISOString(), id, espacioId],
+    )
+  })
+}

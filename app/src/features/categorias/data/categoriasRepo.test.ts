@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { CATEGORIAS_POR_DEFECTO, idCategoriaSugerida } from '@vaulto/shared/domain'
 import { testDatabase } from '@/test/sqlite'
 import { isCategorySeedIntent } from '@/lib/sync/CategorySeedIntent'
-import { crearCategoria, actualizarCategoria, eliminarCategoria, sembrarCategoriasPorDefecto, type DatosCategoria } from './categoriasRepo'
+import { crearCategoria, actualizarCategoria, eliminarCategoria, restaurarCategoria, sembrarCategoriasPorDefecto, type DatosCategoria } from './categoriasRepo'
 import { SELECT_CATEGORIA, SELECT_CATEGORIA_HISTORICA, SELECT_CATEGORIAS } from './categoriasQueries'
 
 let fixture: ReturnType<typeof testDatabase>
@@ -82,4 +82,12 @@ it('la siembra es transaccional: un fallo no deja categorías ni intención parc
   fixture.sqlite.exec("CREATE TRIGGER fallo_seed BEFORE INSERT ON categoria BEGIN SELECT RAISE(ABORT, 'QA'); END")
   await expect(sembrarCategoriasPorDefecto(fixture.db, propio)).rejects.toThrow('QA')
   expect(await fixture.queries.getOptional('SELECT count(*) n FROM categoria')).toEqual({ n: 0 })
+})
+it('restaurarCategoria deshace la eliminación solo en su espacio', async () => {
+  const id = await crearCategoria(fixture.db, propio, 'egreso', datos)
+  await eliminarCategoria(fixture.db, propio, id)
+  await expect(restaurarCategoria(fixture.db, ajeno, id)).rejects.toThrow('espacio')
+  await restaurarCategoria(fixture.db, propio, id)
+  expect(await fixture.queries.getOptional(SELECT_CATEGORIA, [id, propio])).toMatchObject({ nombre: 'Mercado' })
+  await expect(restaurarCategoria(fixture.db, propio, id)).rejects.toThrow('restaurar')
 })

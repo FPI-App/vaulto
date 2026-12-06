@@ -7,6 +7,7 @@ import { Field } from '@/components/Field'
 import { AuthLayout, FormError } from '@/components/AuthLayout'
 import { Text } from '@/components/Text'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { mensajeError } from '@/lib/ui/mensajeError'
 import { useTheme } from '@/theme'
 
 export default function RegisterScreen() {
@@ -26,7 +27,7 @@ export default function RegisterScreen() {
       await signUpWithPassword(email.trim(), password)
       setInfo('Abre el enlace que enviamos a tu correo desde este teléfono para confirmar la cuenta y continuar en Vaulto.')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos crear la cuenta.')
+      setError(mensajeError(e, { accion: 'crear tu cuenta' }))
     } finally {
       setLoading(false)
     }

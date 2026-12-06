@@ -12,6 +12,7 @@ import { Text } from '@/components/Text'
 import {
   actualizarCategoria,
   eliminarCategoria,
+  restaurarCategoria,
   type DatosCategoria,
 } from '@/features/categorias/data/categoriasRepo'
 import { useCategoria } from '@/features/categorias/data/useCategorias'
@@ -19,7 +20,10 @@ import { FormularioCategoria } from '@/features/categorias/FormularioCategoria'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
 import { haptics } from '@/lib/haptics'
+import { confirmar } from '@/components/DialogoConfirmacion'
+import { useSnackbar } from '@/components/Snackbar'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 export default function EditarCategoriaScreen() {
   const theme = useTheme()
@@ -30,14 +34,15 @@ export default function EditarCategoriaScreen() {
   const { categoria, cargando } = useCategoria(espacioId, id)
   const [guardando, setGuardando] = useState(false)
   const pendiente = useRef(false)
+  const { mostrar } = useSnackbar()
 
-  async function ejecutar(operacion: () => Promise<void>, eliminar = false) {
+  async function ejecutar(operacion: () => Promise<void>, eliminar = false, alExito?: () => void) {
     if (!espacioId || !categoria || pendiente.current) return
     pendiente.current = true
     setGuardando(true)
-    try { await operacion(); if (eliminar) haptics.deshacer(); else haptics.confirmar(); router.back() } catch {
+    try { await operacion(); if (eliminar) haptics.deshacer(); else haptics.confirmar(); router.back(); alExito?.() } catch (e) {
       haptics.error()
-      showAlert('No se pudo guardar', 'Revisa los datos e inténtalo de nuevo.')
+      showAlert('No se pudo guardar', mensajeError(e, { accion: 'guardar la categoría' }))
     } finally { pendiente.current = false; setGuardando(false) }
   }
 
@@ -48,18 +53,27 @@ export default function EditarCategoriaScreen() {
 
   function confirmarEliminar() {
     if (!espacioId || pendiente.current) return
-    showAlert(
-      'Eliminar categoría',
-      'Los movimientos que la usan se conservan, pero ya no podrás elegirla en movimientos nuevos.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () => { void ejecutar(() => eliminarCategoria(db, espacioId, id), true) },
-        },
-      ],
-    )
+    confirmar({
+      titulo: 'Eliminar categoría',
+      mensaje: 'Los movimientos que la usan se conservan, pero ya no podrás elegirla en movimientos nuevos.',
+      etiquetaConfirmar: 'Eliminar',
+      alConfirmar: () => {
+        // Deshacer es real: el borrado es lógico (deleted_at) y restaurarCategoria lo revierte.
+        void ejecutar(() => eliminarCategoria(db, espacioId, id), true, () =>
+          mostrar({
+            mensaje: 'Categoría eliminada',
+            accion: {
+              etiqueta: 'Deshacer',
+              alPresionar: () => {
+                restaurarCategoria(db, espacioId, id).catch((e) =>
+                  showAlert('No se pudo deshacer', mensajeError(e, { accion: 'restaurar la categoría' })),
+                )
+              },
+            },
+          }),
+        )
+      },
+    })
   }
 
   return (

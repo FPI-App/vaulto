@@ -105,6 +105,28 @@ export async function eliminarDeuda(
   )
 }
 
+/**
+ * Deshace `eliminarDeuda` (acción «Deshacer»): `deleted_at = NULL`. Los abonos
+ * nunca se borran al eliminar la deuda, así que su saldo vuelve intacto. Lanza
+ * si la deuda no está eliminada en este espacio.
+ */
+export async function restaurarDeuda(
+  db: DatabaseWriter,
+  espacioId: string,
+  id: string,
+): Promise<void> {
+  await db.writeTransaction(async (tx) => {
+    const deuda = await tx.getOptional<{ id: string }>(
+      'SELECT id FROM deuda WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL', [id, espacioId],
+    )
+    if (!deuda) throw new Error('La deuda no está disponible para restaurar en este espacio')
+    await tx.execute(
+      'UPDATE deuda SET deleted_at = NULL, updated_at = ? WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL',
+      [new Date().toISOString(), id, espacioId],
+    )
+  })
+}
+
 /** Inserta el abono y recalcula el saldo dentro de una sola transacción local. */
 export async function registrarAbono(
   db: DatabaseWriter,

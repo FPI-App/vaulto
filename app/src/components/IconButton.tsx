@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native'
 import { useTheme } from '@/theme'
 import { PressableScale } from './PressableScale'
 
-/** Botón circular de solo ícono (volver, cerrar). Tamaño en `component.iconButton` (44): área táctil real también en web, donde hitSlop no aplica. */
+/** Botón circular de solo ícono (volver, cerrar). Tamaño en `component.iconButton` (48): área táctil real también en web, donde hitSlop no aplica. */
 export function IconButton({
   icon: Icon,
   label,

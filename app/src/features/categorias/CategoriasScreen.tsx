@@ -26,6 +26,7 @@ import { component, useTheme } from '@/theme'
 import { sembrarCategoriasPorDefecto } from './data/categoriasRepo'
 import { useCategorias, useSembrarCategoriasAlSincronizar } from './data/useCategorias'
 import { showAlert } from '@/lib/ui/alert'
+import { mensajeError } from '@/lib/ui/mensajeError'
 
 export function CategoriasScreen() {
   const theme = useTheme()
@@ -38,7 +39,7 @@ export function CategoriasScreen() {
 
   function usarSugeridas() {
     if (!espacioId) return
-    sembrarCategoriasPorDefecto(db, espacioId).catch((e) => showAlert('Error', String(e)))
+    sembrarCategoriasPorDefecto(db, espacioId).catch((e) => showAlert('No se pudieron preparar las categorías', mensajeError(e, { accion: 'preparar las categorías sugeridas' })))
   }
 
   function volver() {

@@ -44,10 +44,10 @@ export const onBrand = {
   haloAccent: 'rgba(245,158,11,0.10)',
 } as const
 
-/** Padding lateral de pantalla y touch target mínimo (no negociable: 44×44). */
+/** Padding lateral de pantalla y touch target mínimo (no negociable: 48×48 dp, Material). */
 export const layout = {
   screenPadding: 16,
-  minTouchTarget: 44,
+  minTouchTarget: 48,
 } as const
 
 /**
@@ -89,15 +89,16 @@ export const shadow = {
 
 /** Capa 3: medidas por componente. */
 export const component = {
-  button: { heightMd: 48, heightLg: 52, paddingX: 20, iconSize: 18, gap: space.sm },
+  button: { heightMd: 48, heightLg: 52, paddingX: 20, iconSize: 18, gap: space.sm, opacidadDeshabilitado: 0.5 },
   field: { minHeight: 52, paddingX: 16, marginBottom: 18, borderWidth: 1, borderWidthActive: 1.5 },
   listRow: { minHeight: 56 },
   tabBar: { height: 68, fab: 52, fabIcon: 26, icon: 22, padding: 6, inset: 16 },
   /** Espacio inferior para que el contenido no quede bajo la tab bar flotante. */
   screen: { tabBarClearance: 112 },
   segmented: { minHeight: 48, padding: 4, gap: 4 },
-  chip: { minHeight: 36, minHeightWeb: 44, paddingX: 14, gap: 8 },
-  iconButton: { size: 44, icon: 20 },
+  // Chip: 40 visibles + 4 + 4 de hitSlop = 48 en nativo; en web hitSlop no existe y mide 48 reales.
+  chip: { minHeight: 40, minHeightWeb: 48, paddingX: 14, gap: 8 },
+  iconButton: { size: 48, icon: 20 },
   iconBadge: { size: 40 },
   avatar: { size: 96 },
   progress: { height: 8 },
@@ -105,6 +106,18 @@ export const component = {
   categoriaCelda: { minHeight: 84 },
   hero: { minHeight: 176, padding: 24, spacerBottom: 72, haloLarge: 220, haloSmall: 140 },
   vacio: { minHeight: 360, minHeightCompacto: 320 },
+  /** Botón de acción flotante (círculo). */
+  fab: { size: 52, icon: 26, pressed: 0.97 },
+  /** Hoja inferior: asa de arrastre, altura máxima y fracción del alto que hay que arrastrar para cerrar. */
+  sheet: { handleWidth: 36, handleHeight: 4, maxHeightRatio: 0.9, umbralCierre: 0.3 },
+  /** Aviso con acción (Snackbar): sobre la tab bar flotante. */
+  snackbar: { minHeight: 48, maxWidth: 560, aboveTabBar: 12 },
+  /** Fila deslizable: ancho de la acción revelada. */
+  deslizable: { accion: 88, icon: 22 },
+  /** Campo de monto. */
+  monto: { minHeight: 52 },
+  /** Selector de fecha. */
+  fecha: { minHeight: 52 },
 } as const
 
 /** Tema resuelto que consume la UI. */

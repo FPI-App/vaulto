@@ -71,6 +71,20 @@ export async function eliminarCategoria(db: DatabaseWriter, espacioId: string, i
   await modificar(db, espacioId, id, 'deleted_at = ?, updated_at = ?', [now, now])
 }
 
+/** Deshace `eliminarCategoria` (acción «Deshacer»): `deleted_at = NULL`. Lanza si no está eliminada en este espacio. */
+export async function restaurarCategoria(db: DatabaseWriter, espacioId: string, id: string): Promise<void> {
+  await db.writeTransaction(async (tx) => {
+    const row = await tx.getOptional<{ id: string }>(
+      'SELECT id FROM categoria WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL', [id, espacioId],
+    )
+    if (!row) throw new Error('La categoría no está disponible para restaurar en este espacio')
+    await tx.execute(
+      'UPDATE categoria SET deleted_at = NULL, updated_at = ? WHERE id = ? AND espacio_id = ? AND deleted_at IS NOT NULL',
+      [new Date().toISOString(), id, espacioId],
+    )
+  })
+}
+
 /**
  * Siembra las categorías sugeridas si el espacio nunca tuvo ninguna (cuenta
  * también las borradas: si el usuario las eliminó todas, no se las devolvemos).

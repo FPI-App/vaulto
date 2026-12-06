@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { useTheme } from '@/theme'
 import { PressableScale } from './PressableScale'
+import { useAccionesDeslizables } from './accionesDeslizables'
 import { Text } from './Text'
 
 /** Fila de lista: elemento a la izquierda, título/subtítulo y valor a la derecha. */
@@ -24,6 +25,8 @@ export function ListRow({
   divider?: boolean
 }) {
   const theme = useTheme()
+  // Dentro de una FilaDeslizable, sus acciones se anuncian en el botón de la fila.
+  const acciones = useAccionesDeslizables()
   const content = (
     <>
       {leading}
@@ -50,6 +53,8 @@ export function ListRow({
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityActions={acciones?.accessibilityActions}
+      onAccessibilityAction={acciones?.onAccessibilityAction}
       onPress={onPress}
       scaleTo={0.985}
       origen
