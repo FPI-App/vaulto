@@ -21,6 +21,7 @@ import { FormularioDeuda } from '@/features/deudas/FormularioDeuda'
 import { actualizarDeuda, eliminarDeuda, registrarAbono } from '@/features/deudas/data/deudasRepo'
 import { useDeuda } from '@/features/deudas/data/useDeudas'
 import { useTheme } from '@/theme'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function DeudaDetalleScreen() {
@@ -53,6 +54,7 @@ export default function DeudaDetalleScreen() {
     if (submitting.current) return
     const monto = normalizarMontoInput(abono)
     if (!monto || Number(monto) <= 0) {
+      haptics.error()
       showAlert('Abono inválido', 'Escribe un monto mayor que cero.')
       return
     }
@@ -60,9 +62,11 @@ export default function DeudaDetalleScreen() {
     setGuardando(true)
     try {
       await registrarAbono(db, espacioActual, deudaActual.id, monto, notaAbono)
+      haptics.confirmar()
       setAbono('')
       setNotaAbono('')
     } catch (error) {
+      haptics.error()
       showAlert('No se pudo registrar el abono', String(error))
     } finally {
       submitting.current = false
@@ -76,8 +80,10 @@ export default function DeudaDetalleScreen() {
     setGuardando(true)
     try {
       await actualizarDeuda(db, espacioActual, deudaActual.id, datos)
+      haptics.confirmar()
       setEditando(false)
     } catch (error) {
+      haptics.error()
       showAlert('No se pudo actualizar', String(error))
     } finally {
       submitting.current = false
@@ -91,7 +97,13 @@ export default function DeudaDetalleScreen() {
       {
         text: 'Eliminar',
         style: 'destructive',
-        onPress: () => eliminarDeuda(db, espacioActual, deudaActual.id).then(() => router.back()).catch((error) => showAlert('No se pudo eliminar', String(error))),
+        onPress: () => eliminarDeuda(db, espacioActual, deudaActual.id).then(() => {
+            haptics.deshacer()
+            router.back()
+          }).catch((error) => {
+            haptics.error()
+            showAlert('No se pudo eliminar', String(error))
+          }),
       },
     ])
   }

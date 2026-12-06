@@ -28,11 +28,12 @@ describe('normalizarPreferencias', () => {
   })
 
   it('conserva valores válidos e ignora claves desconocidas', () => {
-    expect(normalizarPreferencias({ colorDinamico: true, otra: 1 })).toEqual({ colorDinamico: true })
+    expect(normalizarPreferencias({ colorDinamico: true, otra: 1 })).toEqual({ ...PREFERENCIAS_POR_DEFECTO, colorDinamico: true })
   })
 
   it('el color dinámico está apagado por defecto', () => {
     expect(PREFERENCIAS_POR_DEFECTO.colorDinamico).toBe(false)
+    expect(PREFERENCIAS_POR_DEFECTO.vibracion).toBe(true)
   })
 })
 
@@ -44,13 +45,13 @@ describe('persistencia', () => {
 
   it('guarda y vuelve a leer una preferencia', async () => {
     await guardarPreferencia('colorDinamico', true)
-    expect(JSON.parse(almacen.get(CLAVE_PREFERENCIAS) ?? '{}')).toEqual({ colorDinamico: true })
+    expect(JSON.parse(almacen.get(CLAVE_PREFERENCIAS) ?? '{}')).toEqual({ ...PREFERENCIAS_POR_DEFECTO, colorDinamico: true })
 
     reiniciarPreferenciasParaPruebas()
     await cargarPreferencias()
     // Tras releer, un segundo guardado conserva el valor leído.
     await guardarPreferencia('colorDinamico', true)
-    expect(JSON.parse(almacen.get(CLAVE_PREFERENCIAS) ?? '{}')).toEqual({ colorDinamico: true })
+    expect(JSON.parse(almacen.get(CLAVE_PREFERENCIAS) ?? '{}')).toEqual({ ...PREFERENCIAS_POR_DEFECTO, colorDinamico: true })
   })
 
   it('un cambio hecho antes de terminar la lectura prevalece', async () => {
@@ -58,6 +59,6 @@ describe('persistencia', () => {
     const carga = cargarPreferencias()
     await guardarPreferencia('colorDinamico', false)
     await carga
-    expect(JSON.parse(almacen.get(CLAVE_PREFERENCIAS) ?? '{}')).toEqual({ colorDinamico: false })
+    expect(JSON.parse(almacen.get(CLAVE_PREFERENCIAS) ?? '{}')).toEqual({ ...PREFERENCIAS_POR_DEFECTO, colorDinamico: false })
   })
 })

@@ -4,15 +4,18 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 /**
  * Preferencias de la app, locales al dispositivo (no se sincronizan).
  * Para añadir una: agrégala a `Preferencias` y a `PREFERENCIAS_POR_DEFECTO`.
- * Se prevén `reducirAnimaciones` (#61) y `vibracion` (#62).
+ * Se prevé `reducirAnimaciones` (#61).
  */
 export interface Preferencias {
   /** Color dinámico del sistema (Material You, Android 12+). */
   colorDinamico: boolean
+  /** Hápticos semánticos (#62). */
+  vibracion: boolean
 }
 
 export const PREFERENCIAS_POR_DEFECTO: Preferencias = {
   colorDinamico: false,
+  vibracion: true,
 }
 
 export const CLAVE_PREFERENCIAS = 'vaulto.preferencias.v1'
@@ -69,6 +72,11 @@ export async function guardarPreferencia<K extends keyof Preferencias>(clave: K,
   } catch {
     // Sin persistencia el valor rige durante la sesión; no se interrumpe la UI.
   }
+}
+
+/** Lectura síncrona del estado actual, para código fuera de React (p. ej. hápticos). */
+export function leerPreferencias(): Preferencias {
+  return estado
 }
 
 function suscribir(oyente: Oyente) {

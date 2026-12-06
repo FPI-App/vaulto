@@ -1,14 +1,16 @@
 import { useQuery, usePowerSync } from '@powersync/react-native'
 import { useRef, useState } from 'react'
-import { Image, Switch, View } from 'react-native'
+import { Image, Platform, View } from 'react-native'
 import LogOut from 'lucide-react-native/icons/log-out'
 
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Text } from '@/components/Text'
 import { Field } from '@/components/Field'
+import { Interruptor } from '@/components/Interruptor'
 import { Screen } from '@/components/Screen'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { haptics } from '@/lib/haptics'
 import { usePreferencia } from '@/lib/preferencias'
 import { colorDinamicoDisponible, useTheme } from '@/theme'
 
@@ -43,6 +45,7 @@ export function PerfilScreen() {
       ) : null}
       {perfil ? <PerfilEditor key={perfil.id} perfil={perfil} /> : null}
       <Apariencia />
+      <Respuesta />
       <View style={{ marginTop: theme.space.xl }}>
         <Button
           label="Cerrar sesión"
@@ -61,24 +64,63 @@ function Apariencia() {
   const [colorDinamico, setColorDinamico] = usePreferencia('colorDinamico')
   if (!colorDinamicoDisponible()) return null
   return (
-    <View style={{ marginTop: theme.space.xl }}>
+    <FilaAjuste
+      titulo="Color dinámico del sistema"
+      descripcion="Usa los colores de tu fondo de pantalla en superficies y acentos. Los colores de ingresos, gastos y deudas no cambian."
+      valor={colorDinamico}
+      onChange={setColorDinamico}
+      margen={theme.space.xl}
+    />
+  )
+}
+
+/** Ajustes de respuesta háptica. Solo en Android/iOS: la web no vibra. */
+function Respuesta() {
+  const theme = useTheme()
+  const [vibracion, setVibracion] = usePreferencia('vibracion')
+  if (Platform.OS === 'web') return null
+  return (
+    <FilaAjuste
+      titulo="Vibración"
+      descripcion="Respuesta háptica al guardar, elegir opciones y cambiar de pestaña."
+      valor={vibracion}
+      onChange={(valor) => {
+        setVibracion(valor)
+        // Al apagar no se vibra; al encender, la preferencia ya está activa.
+        if (valor) haptics.interruptor(true)
+      }}
+      margen={theme.space.xl}
+    />
+  )
+}
+
+function FilaAjuste({
+  titulo,
+  descripcion,
+  valor,
+  onChange,
+  margen,
+}: {
+  titulo: string
+  descripcion: string
+  valor: boolean
+  onChange: (valor: boolean) => void
+  margen: number
+}) {
+  const theme = useTheme()
+  return (
+    <View style={{ marginTop: margen }}>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.md, minHeight: theme.component.listRow.minHeight }}>
           <View style={{ flex: 1 }}>
             <Text variant="bodyLg" style={{ fontFamily: theme.typography.fonts.medium }}>
-              Color dinámico del sistema
+              {titulo}
             </Text>
             <Text variant="caption" tone="muted">
-              Usa los colores de tu fondo de pantalla en superficies y acentos. Los colores de ingresos, gastos y deudas no cambian.
+              {descripcion}
             </Text>
           </View>
-          <Switch
-            accessibilityLabel="Color dinámico del sistema"
-            value={colorDinamico}
-            onValueChange={setColorDinamico}
-            trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
-            thumbColor={theme.colors.surface}
-          />
+          <Interruptor accessibilityLabel={titulo} value={valor} onValueChange={onChange} />
         </View>
       </Card>
     </View>
@@ -112,8 +154,10 @@ function PerfilEditor({ perfil }: { perfil: PerfilRow }) {
         descripcion: descripcion ?? perfil.descripcion,
         ocupacion: ocupacion ?? perfil.ocupacion,
       })
+      haptics.confirmar()
       showAlert('Perfil actualizado', 'Tus cambios se sincronizarán cuando tengas conexión.')
     } catch (error) {
+      haptics.error()
       showAlert('No se pudo actualizar', error instanceof Error ? error.message : 'Intenta de nuevo.')
     } finally {
       submitting.current = false

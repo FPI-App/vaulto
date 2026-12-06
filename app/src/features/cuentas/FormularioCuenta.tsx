@@ -12,6 +12,7 @@ import { Text } from '@/components/Text'
 import { useTheme } from '@/theme'
 
 import type { DatosCuenta } from './data/cuentasRepo'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export interface ValoresIniciales {
@@ -42,12 +43,14 @@ export function FormularioCuenta({
   function submit() {
     const nombreLimpio = nombre.trim()
     if (!nombreLimpio) {
+      haptics.error()
       showAlert('Falta el nombre', 'Ponle un nombre a la cuenta.')
       return
     }
     // Saldo vacío = 0. Si escribió algo, debe ser un monto válido.
     const saldo = saldoTexto.trim() ? normalizarMontoInput(saldoTexto) : '0.00'
     if (saldo === null) {
+      haptics.error()
       showAlert('Saldo inválido', 'Revisa el saldo inicial: usa solo números.')
       return
     }

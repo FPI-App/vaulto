@@ -21,6 +21,7 @@ import { etiquetaDia, parseFecha } from '@/features/movimientos/fechas'
 import { FormularioMovimiento } from '@/features/movimientos/FormularioMovimiento'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function EditarMovimientoScreen() {
@@ -36,8 +37,12 @@ export default function EditarMovimientoScreen() {
     if (!espacioId) return
     setGuardando(true)
     actualizarMovimiento(db, espacioId, id, datos)
-      .then(() => router.back())
+      .then(() => {
+        haptics.confirmar()
+        router.back()
+      })
       .catch((e) => {
+        haptics.error()
         showAlert('No se pudo guardar', String(e))
         setGuardando(false)
       })
@@ -52,8 +57,14 @@ export default function EditarMovimientoScreen() {
         style: 'destructive',
         onPress: () =>
           eliminarMovimiento(db, espacioId, id)
-            .then(() => router.back())
-            .catch((e) => showAlert('Error', String(e))),
+            .then(() => {
+              haptics.deshacer()
+              router.back()
+            })
+            .catch((e) => {
+              haptics.error()
+              showAlert('Error', String(e))
+            }),
       },
     ])
   }

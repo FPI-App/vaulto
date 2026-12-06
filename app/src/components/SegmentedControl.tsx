@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 
+import { haptics } from '@/lib/haptics'
 import { useTheme } from '@/theme'
 import { Text } from './Text'
 
@@ -39,7 +40,10 @@ export function SegmentedControl<T extends string>({
             key={opt.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            onPress={() => onChange(opt.value)}
+            onPress={() => {
+              if (!active) haptics.seleccion()
+              onChange(opt.value)
+            }}
             style={[
               styles.seg,
               {

@@ -10,6 +10,7 @@ import type { ComponentProps } from 'react'
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { haptics } from '@/lib/haptics'
 import { useTheme } from '@/theme'
 import { PressableScale } from './PressableScale'
 import { Text } from './Text'
@@ -50,7 +51,10 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
         accessibilityState={{ selected: focused }}
         onPress={() => {
           const route = state.routes.find((r) => r.name.split('/')[0] === name)
-          if (route && !focused) navigateToTab(route.key)
+          if (route && !focused) {
+            haptics.seleccion()
+            navigateToTab(route.key)
+          }
         }}
         style={styles.tab}
       >

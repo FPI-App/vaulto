@@ -18,6 +18,7 @@ import { useCategoria } from '@/features/categorias/data/useCategorias'
 import { FormularioCategoria } from '@/features/categorias/FormularioCategoria'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function EditarCategoriaScreen() {
@@ -30,11 +31,12 @@ export default function EditarCategoriaScreen() {
   const [guardando, setGuardando] = useState(false)
   const pendiente = useRef(false)
 
-  async function ejecutar(operacion: () => Promise<void>) {
+  async function ejecutar(operacion: () => Promise<void>, eliminar = false) {
     if (!espacioId || !categoria || pendiente.current) return
     pendiente.current = true
     setGuardando(true)
-    try { await operacion(); router.back() } catch {
+    try { await operacion(); if (eliminar) haptics.deshacer(); else haptics.confirmar(); router.back() } catch {
+      haptics.error()
       showAlert('No se pudo guardar', 'Revisa los datos e inténtalo de nuevo.')
     } finally { pendiente.current = false; setGuardando(false) }
   }
@@ -54,7 +56,7 @@ export default function EditarCategoriaScreen() {
         {
           text: 'Eliminar',
           style: 'destructive',
-          onPress: () => { void ejecutar(() => eliminarCategoria(db, espacioId, id)) },
+          onPress: () => { void ejecutar(() => eliminarCategoria(db, espacioId, id), true) },
         },
       ],
     )

@@ -21,6 +21,7 @@ import { useCuenta } from '@/features/cuentas/data/useCuentas'
 import { FormularioCuenta } from '@/features/cuentas/FormularioCuenta'
 import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { useTheme } from '@/theme'
+import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 
 export default function EditarCuentaScreen() {
@@ -33,14 +34,17 @@ export default function EditarCuentaScreen() {
   const [guardando, setGuardando] = useState(false)
   const operacionPendiente = useRef(false)
 
-  async function ejecutarOperacion(operacion: () => Promise<void>, cerrar = false) {
+  async function ejecutarOperacion(operacion: () => Promise<void>, cerrar = false, tipo: 'guardar' | 'quitar' = 'guardar') {
     if (!espacioId || !cuenta || operacionPendiente.current) return
     operacionPendiente.current = true
     setGuardando(true)
     try {
       await operacion()
+      if (tipo === 'quitar') haptics.deshacer()
+      else haptics.confirmar()
       if (cerrar) router.back()
     } catch {
+      haptics.error()
       showAlert('No se pudo guardar', 'Revisa los datos de la cuenta e inténtalo de nuevo.')
     } finally {
       operacionPendiente.current = false
@@ -55,7 +59,7 @@ export default function EditarCuentaScreen() {
 
   function toggleArchivar() {
     if (!cuenta || !espacioId) return
-    void ejecutarOperacion(() => archivarCuenta(db, espacioId, id, cuenta.archivada !== 1))
+    void ejecutarOperacion(() => archivarCuenta(db, espacioId, id, cuenta.archivada !== 1), false, 'quitar')
   }
 
   function confirmarEliminar() {
@@ -65,7 +69,7 @@ export default function EditarCuentaScreen() {
       {
         text: 'Eliminar',
         style: 'destructive',
-        onPress: () => { void ejecutarOperacion(() => eliminarCuenta(db, espacioId, id), true) },
+        onPress: () => { void ejecutarOperacion(() => eliminarCuenta(db, espacioId, id), true, 'quitar') },
       },
     ])
   }
