@@ -21,6 +21,8 @@ import { Chips } from '@/components/Chips'
 import { EmptyState } from '@/components/EmptyState'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
+import { FilaAnimada } from '@/components/motion/Entrada'
+import { CargandoLista } from '@/components/motion/Skeleton'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { useCategorias } from '@/features/categorias/data/useCategorias'
@@ -175,26 +177,31 @@ export function MovimientosScreen() {
             ) : null}
           </View>
         }
-        renderItem={({ item: seccion }) => (
+        renderItem={({ item: seccion, index: indiceSeccion }) => (
           <View style={{ marginTop: theme.space.lg }}>
             <Text variant="caption" tone="muted" heading={2} style={{ marginBottom: theme.space.sm }}>
               {seccion.titulo}
             </Text>
             <Card padded={false} style={{ paddingHorizontal: theme.space.lg }}>
               {seccion.data.map((m, i) => (
-                <FilaMovimiento
-                  key={m.id}
-                  mov={m}
-                  cuentaFiltro={cuentaFiltro}
-                  divider={i < seccion.data.length - 1}
-                  onPress={() => router.push(`/movimientos/${m.id}`)}
-                />
+                // Las filas se acomodan con spring al dar de alta o baja; solo las de las dos primeras
+                // secciones entran con fundido, para no animar lo que aparece al desplazarse.
+                <FilaAnimada key={m.id} indice={i} entrar={indiceSeccion < 2}>
+                  <FilaMovimiento
+                    mov={m}
+                    cuentaFiltro={cuentaFiltro}
+                    divider={i < seccion.data.length - 1}
+                    onPress={() => router.push(`/movimientos/${m.id}`)}
+                  />
+                </FilaAnimada>
               ))}
             </Card>
           </View>
         )}
         ListEmptyComponent={
-          cargando ? undefined : (
+          cargando ? (
+            <CargandoLista filas={5} etiqueta="Cargando movimientos" />
+          ) : (
             <View style={styles.emptyWrap}>
               <EmptyState
                 icon={ReceiptText}
@@ -220,7 +227,7 @@ function Total({ etiqueta, valor, kind }: { etiqueta: string; valor: string; kin
       <Text variant="caption" tone="muted">
         {etiqueta}
       </Text>
-      <Amount value={valor} kind={kind} adjustsFontSizeToFit minimumFontScale={0.7} />
+      <Amount value={valor} kind={kind} adjustsFontSizeToFit minimumFontScale={0.7} animado />
     </View>
   )
 }

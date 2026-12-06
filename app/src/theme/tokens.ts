@@ -8,6 +8,7 @@
 // estado y dinero, no decora. Todo par texto/fondo cumple WCAG AA; lo vigila
 // `contraste.test.ts`.
 
+import { motion } from './motion'
 import {
   acento,
   blanco,
@@ -21,7 +22,7 @@ import {
   space,
 } from './primitivos'
 
-export { fonts, radius, space }
+export { fonts, motion, radius, space }
 
 /** Escala tonal del primario (50–950). */
 export const brand = primario
@@ -84,14 +85,6 @@ export const shadow = {
   bar: { shadowColor: '#0B1230', shadowOpacity: 0.1, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
   /** Hojas, diálogos y marco web. */
   sheet: { shadowColor: '#0B1230', shadowOpacity: 0.16, shadowRadius: 28, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
-} as const
-
-/** Movimiento. 150–250ms, curva cubic-bezier(0.22, 1, 0.36, 1). Respetar reduce-motion. */
-export const motion = {
-  durationFast: 150,
-  durationBase: 200,
-  durationSlow: 250,
-  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const
 
 /** Capa 3: medidas por componente. */

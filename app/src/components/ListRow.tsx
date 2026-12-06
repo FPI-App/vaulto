@@ -52,6 +52,7 @@ export function ListRow({
       accessibilityLabel={accessibilityLabel ?? title}
       onPress={onPress}
       scaleTo={0.985}
+      origen
       style={rowStyle}
     >
       {content}

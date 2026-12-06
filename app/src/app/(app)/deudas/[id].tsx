@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { usePowerSync } from '@powersync/react-native'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import ArrowDownLeft from 'lucide-react-native/icons/arrow-down-left'
 import ArrowUpRight from 'lucide-react-native/icons/arrow-up-right'
@@ -16,6 +16,7 @@ import { ListRow } from '@/components/ListRow'
 import { Text } from '@/components/Text'
 import { Field } from '@/components/Field'
 import { ModalHeader } from '@/components/ModalHeader'
+import { Celebracion } from '@/components/motion/Celebracion'
 import { Screen } from '@/components/Screen'
 import { FormularioDeuda } from '@/features/deudas/FormularioDeuda'
 import { actualizarDeuda, eliminarDeuda, registrarAbono } from '@/features/deudas/data/deudasRepo'
@@ -35,10 +36,18 @@ export default function DeudaDetalleScreen() {
   const [notaAbono, setNotaAbono] = useState('')
   const [guardando, setGuardando] = useState(false)
   const submitting = useRef(false)
+  // Celebra solo la transición a «saldada» mientras la pantalla está abierta, no al abrir una deuda ya saldada.
+  const estadoPrevio = useRef(deuda?.estado)
+  const [celebrando, setCelebrando] = useState(false)
+  const estadoActual = deuda?.estado
+  useEffect(() => {
+    if (estadoPrevio.current && estadoPrevio.current !== 'saldada' && estadoActual === 'saldada') setCelebrando(true)
+    estadoPrevio.current = estadoActual
+  }, [estadoActual])
 
   if (cargando || error || !deuda || !espacioId) {
     return (
-      <Screen>
+      <Screen desdeOrigen>
         <ModalHeader title="Deuda" onClose={() => router.back()} />
         <Text tone="muted" style={{ marginTop: theme.space.xl }}>
           {error ? 'No pudimos consultar esta deuda. Vuelve a abrir la pantalla para reintentar.' : cargando ? 'Cargando…' : 'No encontramos esta deuda.'}
@@ -116,7 +125,7 @@ export default function DeudaDetalleScreen() {
       : null
 
   return (
-    <Screen>
+    <Screen desdeOrigen>
       <ModalHeader title={editando && deuda.estado !== 'conflicto' ? 'Editar deuda' : 'Detalle de deuda'} onClose={() => router.back()} />
       {editando && deuda.estado !== 'conflicto' ? (
         <FormularioDeuda
@@ -158,6 +167,7 @@ export default function DeudaDetalleScreen() {
                   variant="display"
                   tone={deuda.estado === 'saldada' ? 'success' : 'debt'}
                   adjustsFontSizeToFit
+                  animado
                 />
               )}
               <Text tone="muted" style={{ marginTop: theme.space.xs }}>
@@ -245,6 +255,7 @@ export default function DeudaDetalleScreen() {
           </View>
         </ScrollView>
       )}
+      {celebrando ? <Celebracion onTerminar={() => setCelebrando(false)} /> : null}
     </Screen>
   )
 }

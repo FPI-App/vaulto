@@ -75,7 +75,7 @@ export default function EditarCuentaScreen() {
   }
 
   return (
-    <Screen>
+    <Screen desdeOrigen>
       <ModalHeader title="Editar cuenta" onClose={() => router.back()} />
       {!cuenta ? (
         <View style={styles.center}>

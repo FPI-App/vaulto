@@ -17,6 +17,8 @@ import { Amount } from '@/components/Amount'
 import { Card } from '@/components/Card'
 import { IconBadge } from '@/components/IconBadge'
 import { ListRow } from '@/components/ListRow'
+import { Entrada } from '@/components/motion/Entrada'
+import { FilasCargando, Skeleton } from '@/components/motion/Skeleton'
 import { PressableScale } from '@/components/PressableScale'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
@@ -41,15 +43,16 @@ export function DashboardScreen() {
 
   return (
     <Screen scroll tabBar padded>
-      <View style={[styles.saludo, { paddingTop: theme.space.lg, paddingBottom: theme.space.xl }]}>
+      <Entrada style={[styles.saludo, { paddingTop: theme.space.lg, paddingBottom: theme.space.xl }]}>
         <Text variant="caption" tone="muted">
           {hoy}
         </Text>
         <Text variant="h1" heading={1} style={{ marginTop: 2 }}>
           {nombre ? `Hola, ${nombre}` : 'Hola'}
         </Text>
-      </View>
+      </Entrada>
 
+      <Entrada indice={1}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Disponible. Abre tus cuentas"
@@ -78,6 +81,7 @@ export function DashboardScreen() {
           variant="hero"
           tone="onBrand"
           adjustsFontSizeToFit
+          animado
           style={{ marginTop: theme.space.sm }}
         />
         <View style={[styles.heroPie, { marginTop: theme.space.xl }]}>
@@ -94,12 +98,14 @@ export function DashboardScreen() {
           </View>
         </View>
       </PressableScale>
+      </Entrada>
 
-      <View style={[styles.fila, { marginTop: theme.space.lg, gap: theme.space.md }]}>
+      <Entrada indice={2} style={[styles.fila, { marginTop: theme.space.lg, gap: theme.space.md }]}>
         <Kpi titulo="Me deben" icon={ArrowDownLeft} valor={deudas?.meDeben} error={errorDeudas} />
         <Kpi titulo="Debo" icon={ArrowUpRight} valor={deudas?.yoDebo} error={errorDeudas} />
-      </View>
+      </Entrada>
 
+      <Entrada indice={3}>
       <View style={[styles.seccion, { marginTop: theme.space['3xl'], marginBottom: theme.space.md }]}>
         <Text variant="h3" heading={2}>
           Próximos vencimientos
@@ -120,7 +126,7 @@ export function DashboardScreen() {
             <Text tone="muted">No pudimos cargar tus deudas. Toca para intentarlo de nuevo.</Text>
           </Pressable>
         ) : !deudas ? (
-          <View style={{ height: theme.component.hero.spacerBottom }} />
+          <FilasCargando filas={2} etiqueta="Cargando vencimientos" />
         ) : deudas.vencimientos.length === 0 ? (
           <View style={[styles.vacio, { paddingVertical: theme.space.xl, gap: theme.space.md }]}>
             <IconBadge icon={CalendarClock} color={theme.colors.textMuted} size={40} />
@@ -134,6 +140,7 @@ export function DashboardScreen() {
           ))
         )}
       </Card>
+      </Entrada>
     </Screen>
   )
 }
@@ -158,12 +165,14 @@ function Kpi({
           {titulo}
         </Text>
       </View>
-      {error || valor === undefined ? (
+      {error ? (
         <Text variant="h3" tone="muted">
           —
         </Text>
+      ) : valor === undefined ? (
+        <Skeleton width={96} height={theme.typography.scale.h3.lineHeight - 4} />
       ) : (
-        <Amount value={valor} variant="h3" adjustsFontSizeToFit />
+        <Amount value={valor} variant="h3" adjustsFontSizeToFit animado />
       )}
     </Card>
   )

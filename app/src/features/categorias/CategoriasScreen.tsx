@@ -15,6 +15,8 @@ import { Card } from '@/components/Card'
 import { IconButton } from '@/components/IconButton'
 import { EmptyState } from '@/components/EmptyState'
 import { ListRow } from '@/components/ListRow'
+import { Entrada } from '@/components/motion/Entrada'
+import { CargandoLista } from '@/components/motion/Skeleton'
 import { Screen } from '@/components/Screen'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
@@ -72,6 +74,7 @@ export function CategoriasScreen() {
       </View>
 
       {categorias.length > 0 ? (
+        <Entrada>
         <Card padded={false} style={{ paddingHorizontal: theme.space.lg }}>
           {categorias.map((c, i) => (
             <ListRow
@@ -84,7 +87,10 @@ export function CategoriasScreen() {
             />
           ))}
         </Card>
-      ) : cargando ? null : (
+        </Entrada>
+      ) : cargando ? (
+        <CargandoLista filas={5} etiqueta="Cargando categorías" />
+      ) : (
         <View style={styles.vacio}>
           <EmptyState
             icon={Tags}

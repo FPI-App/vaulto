@@ -33,6 +33,7 @@ export function Card({
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       scaleTo={0.985}
+      origen
       style={[base, style]}
     >
       {children}
