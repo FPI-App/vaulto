@@ -3,7 +3,7 @@
     "name": "Vaulto",
     "slug": "vaulto",
     "scheme": "vaulto",
-    "version": "0.1.0",
+    "version": "0.2.0-pre.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.vaulto.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-foreground.png",
         "monochromeImage": "./assets/images/adaptive-monochrome.png",
