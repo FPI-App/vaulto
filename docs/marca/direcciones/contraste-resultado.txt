@@ -1,0 +1,97 @@
+== A
+ok    16.25 l text/bg
+ok    5.56 l muted/bg
+ok    4.72 l income/bg
+ok    4.54 l expense/bg
+ok    5.36 l debt/bg
+ok    4.73 l warning/bg
+ok    17.27 l text/surface
+ok    5.91 l muted/surface
+ok    5.02 l income/surface
+ok    4.83 l expense/surface
+ok    5.70 l debt/surface
+ok    5.02 l warning/surface
+ok    5.17 l link primario/surface
+ok    16.03 d text/bg
+ok    7.78 d muted/bg
+ok    11.01 d income/bg
+ok    6.93 d expense/bg
+ok    7.05 d debt/bg
+ok    11.49 d warning/bg
+ok    14.59 d text/surface
+ok    7.08 d muted/surface
+ok    10.02 d income/surface
+ok    6.31 d expense/surface
+ok    6.41 d debt/surface
+ok    10.46 d warning/surface
+ok    6.87 d link primario/surface
+ok    5.17 blanco/primario600 (botón, tarjeta)
+ok    6.70 blanco/primario700
+ok    8.49 primario900/primario100 (chip)
+ok    5.74 d texto oscuro/primario300 (botón oscuro)
+ok    4.74 blanco96/primario600
+== B
+ok    16.58 l text/bg
+ok    6.70 l muted/bg
+ok    4.68 l income/bg
+ok    4.51 l expense/bg
+ok    5.32 l debt/bg
+ok    4.69 l warning/bg
+ok    17.76 l text/surface
+ok    7.18 l muted/surface
+ok    5.02 l income/surface
+ok    4.83 l expense/surface
+ok    5.70 l debt/surface
+ok    5.02 l warning/surface
+ok    8.42 l link primario/surface
+ok    16.00 d text/bg
+ok    8.23 d muted/bg
+ok    11.08 d income/bg
+ok    6.98 d expense/bg
+ok    7.10 d debt/bg
+ok    11.57 d warning/bg
+ok    14.60 d text/surface
+ok    7.51 d muted/surface
+ok    10.11 d income/surface
+ok    6.37 d expense/surface
+ok    6.48 d debt/surface
+ok    10.56 d warning/surface
+ok    6.27 d link primario/surface
+ok    8.42 blanco/primario600 (botón, tarjeta)
+ok    10.82 blanco/primario700
+ok    11.71 primario900/primario100 (chip)
+ok    7.89 d texto oscuro/primario300 (botón oscuro)
+ok    7.73 blanco96/primario600
+== C
+ok    17.33 l text/bg
+ok    6.36 l muted/bg
+ok    4.72 l income/bg
+ok    4.55 l expense/bg
+ok    5.37 l debt/bg
+ok    4.73 l warning/bg
+ok    18.40 l text/surface
+ok    6.75 l muted/surface
+ok    5.02 l income/surface
+ok    4.83 l expense/surface
+ok    5.70 l debt/surface
+ok    5.02 l warning/surface
+ok    6.60 l link primario/surface
+ok    16.97 d text/bg
+ok    8.63 d muted/bg
+ok    11.22 d income/bg
+ok    7.07 d expense/bg
+ok    7.18 d debt/bg
+ok    11.71 d warning/bg
+ok    15.12 d text/surface
+ok    7.69 d muted/surface
+ok    9.99 d income/surface
+ok    6.29 d expense/surface
+ok    6.40 d debt/surface
+ok    10.43 d warning/surface
+ok    6.62 d link primario/surface
+ok    6.60 blanco/primario600 (botón, tarjeta)
+ok    8.97 blanco/primario700
+ok    10.10 primario900/primario100 (chip)
+ok    6.86 d texto oscuro/primario300 (botón oscuro)
+ok    6.05 blanco96/primario600
+FALLAS 0
