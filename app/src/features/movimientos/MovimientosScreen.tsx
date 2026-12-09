@@ -36,6 +36,7 @@ import { useEspacioActual } from '@/lib/espacio/useEspacioActual'
 import { haptics } from '@/lib/haptics'
 import { showAlert } from '@/lib/ui/alert'
 import { mensajeError } from '@/lib/ui/mensajeError'
+import { useHolguraTabBar } from '@/lib/ui/useHolguraTabBar'
 import { component, layout, useTheme } from '@/theme'
 
 import { eliminarMovimiento, restaurarMovimiento } from './data/movimientosRepo'
@@ -48,6 +49,7 @@ const TODAS = '__todas__'
 
 export function MovimientosScreen() {
   const theme = useTheme()
+  const holguraTabBar = useHolguraTabBar()
   const router = useRouter()
   const { espacioId } = useEspacioActual()
   const { cuentas } = useCuentas(espacioId)
@@ -130,7 +132,7 @@ export function MovimientosScreen() {
         keyExtractor={(s) => s.clave}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: theme.component.screen.tabBarClearance }}
+        contentContainerStyle={{ paddingBottom: holguraTabBar }}
         ListHeaderComponent={
           <View style={{ marginBottom: theme.space.sm }}>
             <View style={{ gap: theme.space.sm, marginBottom: theme.space.lg }}>

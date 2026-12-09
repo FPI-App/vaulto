@@ -54,6 +54,11 @@ export function FilaDeslizable({
     ;(lado === 'izquierda' ? alDeslizarIzquierda : alDeslizarDerecha)?.alEjecutar()
   }
 
+  // Las configs se calculan aquí, en JS: `spring()` y `timing()` son funciones JS y
+  // llamarlas dentro de un worklet hace caer la app (Worklets: «Tried to
+  // synchronously call a Remote Function»). El worklet solo captura los objetos.
+  const springFirme = spring('firme')
+
   const pan = usePanGesture({
     activeOffsetX: [-12, 12],
     failOffsetY: [-10, 10],
@@ -72,7 +77,7 @@ export function FilaDeslizable({
       armada.set(false)
       if (lado) runOnJS(ejecutar)(lado)
       if (reducir) x.set(0)
-      else x.set(withSpring(0, spring('firme')))
+      else x.set(withSpring(0, springFirme))
     },
   })
 
