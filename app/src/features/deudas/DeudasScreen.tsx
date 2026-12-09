@@ -19,6 +19,7 @@ import { CargandoLista } from '@/components/motion/Skeleton'
 import { Screen } from '@/components/Screen'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { Text } from '@/components/Text'
+import { useHolguraTabBar } from '@/lib/ui/useHolguraTabBar'
 import { useTheme } from '@/theme'
 
 import { calcularTotalesDeudas } from './data/calcularTotalesDeudas'
@@ -26,6 +27,7 @@ import { useDeudas } from './data/useDeudas'
 
 export function DeudasScreen() {
   const theme = useTheme()
+  const holguraTabBar = useHolguraTabBar()
   const router = useRouter()
   const [direccion, setDireccion] = useState<'yo_debo' | 'me_deben' | null>(null)
   // Se consulta todo una vez: el resumen de arriba suma ambas direcciones
@@ -67,7 +69,7 @@ export function DeudasScreen() {
         data={deudas}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: theme.space.lg, paddingBottom: theme.component.screen.tabBarClearance, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: theme.space.lg, paddingBottom: holguraTabBar, flexGrow: 1 }}
         ListEmptyComponent={
           cargando ? (
             <CargandoLista filas={3} etiqueta="Cargando deudas" />

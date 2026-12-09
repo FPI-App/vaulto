@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 
+import { useHolguraTabBar } from '@/lib/ui/useHolguraTabBar'
 import { useTheme } from '@/theme'
 import { EntradaDesdeOrigen } from './motion/EntradaDesdeOrigen'
 import { Text } from './Text'
@@ -34,7 +35,7 @@ export function Screen({
   desdeOrigen?: boolean
 }) {
   const theme = useTheme()
-  const tabBarClearance = theme.component.screen.tabBarClearance
+  const tabBarClearance = useHolguraTabBar()
   const header = title ? (
     <View style={[styles.header, { paddingTop: theme.space.lg, paddingBottom: theme.space.xl }]}>
       <View style={{ flex: 1 }}>
