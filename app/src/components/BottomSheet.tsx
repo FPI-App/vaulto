@@ -121,6 +121,12 @@ function Hoja({
     if (!visible && medida) cerrar()
   }, [visible, medida, cerrar])
 
+  // Las configs se calculan aquí, en JS: `spring()` y `timing()` son funciones JS y
+  // llamarlas dentro de un worklet hace caer la app (Worklets: «Tried to
+  // synchronously call a Remote Function»). El worklet solo captura los objetos.
+  const springFirme = spring('firme')
+  const timingRapida = timing('rapida')
+
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
     failOffsetX: [-24, 24],
@@ -141,8 +147,8 @@ function Hoja({
       if (hojaDebeCerrar(Math.max(0, e.translationY), e.velocityY, alto.get(), sheet.umbralCierre)) {
         runOnJS(cerrar)()
       } else {
-        trasladoY.set(withSpring(0, spring('firme')))
-        velo.set(withTiming(1, timing('rapida')))
+        trasladoY.set(withSpring(0, springFirme))
+        velo.set(withTiming(1, timingRapida))
       }
     },
   })

@@ -157,6 +157,11 @@ function AvisoVisible({ aviso, onTerminar }: { aviso: AvisoSnackbar; onTerminar:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Las configs se calculan aquí, en JS: `spring()` y `timing()` son funciones JS y
+  // llamarlas dentro de un worklet hace caer la app (Worklets: «Tried to
+  // synchronously call a Remote Function»). El worklet solo captura los objetos.
+  const springFirme = spring('firme')
+
   const pan = usePanGesture({
     activeOffsetX: [-10, 10],
     failOffsetY: [-12, 12],
@@ -173,7 +178,7 @@ function AvisoVisible({ aviso, onTerminar }: { aviso: AvisoSnackbar; onTerminar:
       if (avisoDebeDescartarse(e.translationX, e.velocityX, ancho.get())) {
         runOnJS(cerrar)(e.translationX < 0 ? 'izquierda' : 'derecha')
       } else {
-        trasladoX.set(withSpring(0, spring('firme')))
+        trasladoX.set(withSpring(0, springFirme))
         runOnJS(reanudar)()
       }
     },
